@@ -1,0 +1,156 @@
+/* Football Manager – mobile-first, no horizontal scroll at 375px (NFR-09) */
+:root {
+    --green: #157347;
+    --green-dark: #0f5132;
+    --green-light: #e8f5ee;
+    --ink: #1d2327;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --bg: #f6f7f9;
+    --red: #b42318;
+    --amber: #b54708;
+    --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    overflow-x: hidden;
+}
+a { color: var(--green); }
+h1 { font-size: 1.6rem; margin: 1rem 0 .5rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+h3 { font-size: 1rem; margin: 1rem 0 .25rem; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.center { text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top bar */
+.topbar { background: var(--green-dark); color: #fff; }
+.topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 56px; }
+.brand { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+.nav-toggle { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; padding: .3rem .7rem; font: inherit; }
+.nav { display: none; flex-basis: 100%; flex-direction: column; padding: .5rem 0 1rem; gap: .25rem; }
+.nav.open { display: flex; }
+.nav a, .nav .link-button { color: #fff; text-decoration: none; padding: .35rem 0; }
+.nav .nav-strong { font-weight: 700; }
+.link-button { background: none; border: 0; font: inherit; cursor: pointer; padding: 0; text-align: left; }
+
+@media (min-width: 800px) {
+    .nav-toggle { display: none; }
+    .nav { display: flex; flex-direction: row; flex-basis: auto; align-items: center; padding: 0; gap: 1rem; }
+}
+
+/* Cards and grids */
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; min-width: 0; }
+.narrow { max-width: 420px; margin: 2rem auto; }
+.grid-2 { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.cards { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 800px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.hero { padding: .5rem 0 1rem; }
+
+/* Buttons */
+.btn {
+    display: inline-block; border: 1px solid var(--green); background: var(--green); color: #fff;
+    border-radius: 8px; padding: .55rem 1rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--green-dark); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-small { padding: .3rem .65rem; font-size: .875rem; }
+.btn-ghost { background: #fff; color: var(--green); }
+.btn-ghost:hover { background: var(--green-light); }
+.btn-danger { background: #fff; color: var(--red); border-color: var(--red); }
+.btn-danger:hover { background: #fef3f2; }
+form.inline { display: inline-block; margin: 0 .25rem .25rem 0; }
+
+/* Forms */
+label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=search], select {
+    width: 100%; padding: .55rem .7rem; border: 1px solid #cfd4dc; border-radius: 8px; font: inherit; background: #fff;
+}
+input[aria-invalid=true] { border-color: var(--red); }
+form .btn { margin-top: 1rem; }
+form.inline .btn { margin-top: 0; }
+.field-error { color: var(--red); margin: .25rem 0 0; font-size: .9rem; }
+.radio { display: flex; gap: .5rem; align-items: baseline; font-weight: 400; margin: .4rem 0; }
+.radio strong { white-space: nowrap; }
+.filters { display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); }
+.filters label { margin-top: 0; }
+.filters-actions { display: flex; align-items: flex-end; }
+.filters-actions .btn { margin-top: 0; }
+@media (min-width: 700px) { .filters { grid-template-columns: 2fr 1fr 1fr auto; } }
+.list-form input[type=number] { width: 6.5rem; padding: .25rem .4rem; }
+@media (min-width: 700px) { .list-form input[type=number] { width: 8.5rem; } }
+
+/* Alerts and badges */
+.alert { padding: .7rem 1rem; border-radius: 8px; margin: 1rem 0; border: 1px solid; }
+.alert-success { background: var(--green-light); border-color: #a6d8bd; color: var(--green-dark); }
+.alert-error { background: #fef3f2; border-color: #fecdca; color: var(--red); }
+.alert-info { background: #eff8ff; border-color: #b2ddff; color: #175cd3; }
+.badge { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 99px; background: var(--green-light); color: var(--green-dark); margin: 0 .25rem .25rem 0; }
+.badge-warn { background: #fffaeb; color: var(--amber); }
+.badge-free { background: #f2f4f7; color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.table th, .table td { padding: .45rem .4rem; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.table .left { text-align: left; }
+.table td.left { white-space: normal; }
+.table tr.highlight td { background: var(--green-light); font-weight: 600; }
+.table .actions { white-space: normal; }
+.hide-sm { display: none; }
+.show-sm { display: block; }
+@media (min-width: 700px) {
+    .hide-sm { display: table-cell; }
+    .show-sm { display: none; }
+}
+.pos { display: inline-block; min-width: 2.6rem; font-size: .72rem; font-weight: 700; padding: .1rem .3rem; border-radius: 4px; color: #fff; }
+.pos-GK { background: #b54708; }
+.pos-DEF { background: #175cd3; }
+.pos-MID { background: #157347; }
+.pos-FWD { background: #b42318; }
+
+/* Club cards */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; margin: .5rem 0; }
+.facts dt { font-size: .75rem; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+
+/* Matches */
+.match-list { list-style: none; margin: 0; padding: 0; }
+.match-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.match-row .home { text-align: right; }
+.score { font-weight: 700; text-decoration: none; background: var(--ink); color: #fff; padding: .15rem .6rem; border-radius: 6px; min-width: 3.6rem; text-align: center; }
+.score.pending { background: #f2f4f7; color: var(--muted); }
+.week-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; }
+.week-nav a { padding: .25rem .55rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-decoration: none; min-width: 2.2rem; text-align: center; }
+.week-nav a.next { border-color: var(--green); }
+.week-nav a.active { background: var(--green); color: #fff; border-color: var(--green); }
+.scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; text-align: center; gap: .5rem; }
+.sb-team { font-weight: 700; font-size: 1.05rem; }
+.sb-score { font-size: 2rem; font-weight: 800; }
+.events { list-style: none; padding: 0; margin: 0; }
+.events li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.events .ev-away { text-align: right; }
+.minute { font-weight: 700; display: inline-block; min-width: 2.2rem; }
+
+/* Bars and stats */
+.bar-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; margin: .35rem 0; }
+.bar { height: .6rem; background: #f2f4f7; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--green); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.stat span { display: block; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+.pager { display: flex; gap: 1rem; justify-content: center; align-items: center; margin: 1rem 0; }
+.footer { color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
