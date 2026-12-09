@@ -5,6 +5,24 @@ const [depsDir, mdFile, outHtml] = process.argv.slice(2);
 const marked = require(path.join(depsDir, 'node_modules/marked'));
 
 const md = fs.readFileSync(mdFile, 'utf8');
+const tr = /\.tr\.md$/.test(mdFile); // SRS.tr.md -> Turkish cover and footer
+const T = tr ? {
+  lang: 'tr', title: 'SRS – Futbol Menajerlik Oyunu', footer: 'Futbol Menajerlik – SRS  ·  sayfa ',
+  kicker: 'Yazılım Gereksinim Belirtimi', h1: 'Futbol Menajerlik Oyunu',
+  h2: 'PHP Programlama – Dönem Projesi #3 · Aşama 2 (JSON ile veri saklama)',
+  rows: [['Ders', 'PHP Programlama'], ['Öğretim üyesi', 'Mustafa Nuri Ural'],
+    ['Grup üyeleri', 'Abdulaziz Wakah – 2207231586<br>Abdirisak Abdulle – 2207231516'],
+    ['Belge sürümü', '1.0'], ['Tarih', '9 Aralık 2026'],
+    ['Standart', 'IEEE 830 / ISO/IEC/IEEE 29148 yapısından uyarlanmıştır']],
+} : {
+  lang: 'en', title: 'SRS – Football Manager', footer: 'Football Manager – SRS  ·  page ',
+  kicker: 'Software Requirements Specification', h1: 'Football Manager Game',
+  h2: 'PHP Programming – Term Project #3 · Stage 2 (JSON storage)',
+  rows: [['Course', 'PHP Programming'], ['Instructor', 'Mustafa Nuri Ural'],
+    ['Team members', 'Abdulaziz Wakah – 2207231586<br>Abdirisak Abdulle – 2207231516'],
+    ['Document version', '1.0'], ['Date', '9 December 2026'],
+    ['Standard', 'Structure adapted from IEEE 830 / ISO/IEC/IEEE 29148']],
+};
 // Drop the first heading block and metadata table: the cover page shows them.
 const body = md.replace(/^# [\s\S]*?\n---\n/, '');
 
@@ -16,11 +34,11 @@ renderer.code = (token) => token.lang === 'mermaid'
 const content = marked.parse(body, { renderer, gfm: true }).replace(/<td>(N?FR-\d+)<\/td>/g, '<td class="id">$1</td>');
 
 const mermaidJs = 'file://' + path.join(depsDir, 'node_modules/mermaid/dist/mermaid.min.js');
-const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>SRS – Football Manager</title>
+const html = `<!DOCTYPE html><html lang="${T.lang}"><head><meta charset="utf-8">
+<title>${T.title}</title>
 <style>
 @page { size: A4; margin: 20mm 18mm 20mm 18mm;
-  @bottom-center { content: "Football Manager – SRS  ·  page " counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #667085; } }
+  @bottom-center { content: "${T.footer}" counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #667085; } }
 @page :first { @bottom-center { content: none; } }
 body { font: 10.5pt/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1d2327; }
 .cover { height: 247mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
@@ -48,16 +66,11 @@ a { color: #157347; text-decoration: none; }
 </style></head><body>
 <section class="cover">
   <div class="bar"></div>
-  <div class="kicker">Software Requirements Specification</div>
-  <h1>Football Manager Game</h1>
-  <h2>PHP Programming – Term Project #3 · Stage 2 (JSON storage)</h2>
+  <div class="kicker">${T.kicker}</div>
+  <h1>${T.h1}</h1>
+  <h2>${T.h2}</h2>
   <table>
-    <tr><td>Course</td><td>PHP Programming</td></tr>
-    <tr><td>Instructor</td><td>Mustafa Nuri Ural</td></tr>
-    <tr><td>Team members</td><td>Abdulaziz Wakah – 2207231586<br>Abdirisak Abdulle – 2207231516</td></tr>
-    <tr><td>Document version</td><td>1.0</td></tr>
-    <tr><td>Date</td><td>9 December 2026</td></tr>
-    <tr><td>Standard</td><td>Structure adapted from IEEE 830 / ISO/IEC/IEEE 29148</td></tr>
+${T.rows.map(([k, v]) => `    <tr><td>${k}</td><td>${v}</td></tr>`).join('\n')}
   </table>
 </section>
 ${content}

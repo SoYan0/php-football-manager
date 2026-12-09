@@ -6,4 +6,4 @@
 .DS_Store
 /tools/srs-pdf/node_modules/
 /tools/srs-pdf/package-lock.json
-/tools/srs-pdf/SRS.html
+/tools/srs-pdf/*.html
