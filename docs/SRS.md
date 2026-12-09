@@ -6,7 +6,9 @@
 | Document version | 1.0 (Stage 2 – JSON storage) |
 | Date | 2026-12-09 |
 | Course | PHP Programming |
+| Instructor | Mustafa Nuri Ural |
 | Project | #3 Football Manager Game (difficulty 4 / 5) |
+| Team members | Abdulaziz Wakah (2207231586) · Abdirisak Abdulle (2207231516) |
 | Standard followed | Structure adapted from IEEE 830 / ISO/IEC/IEEE 29148 |
 
 ---
@@ -49,11 +51,15 @@ Managers each run one club in a league: they manage the squad, choose a formatio
 ### 2.1 Product perspective
 A stand-alone web application written in plain PHP 8.2+ (no framework), served through a single front controller `public/index.php`.
 
-```
-Browser ──HTTP──▶ public/index.php ──▶ Router ──▶ Controller ──▶ Service ──▶ Repository (interface)
-                                                     │                         ├── Json*Repository   (Stage 2)
-                                                     ▼                         └── Pdo*Repository    (Stage 3)
-                                                   View (templates, output escaping)
+```mermaid
+flowchart LR
+    B([Browser]) -- HTTP --> FC[public/index.php<br>front controller]
+    FC --> R[Router] --> C[Controller]
+    C --> S[Service]
+    C --> V[View<br>templates, output escaping]
+    S --> RI[[Repository interface]]
+    RI --> J[(Json*Repository<br>Stage 2)]
+    RI -.-> P[(Pdo*Repository<br>Stage 3)]
 ```
 
 ### 2.2 User classes
@@ -162,20 +168,38 @@ Browser ──HTTP──▶ public/index.php ──▶ Router ──▶ Controll
 
 ```mermaid
 flowchart LR
-    V([Visitor]) --- UC1(Register)
-    V --- UC2(Log in)
-    V --- UC3(View table / fixtures / match)
-    M([Manager]) --- UC4(Claim club)
-    M --- UC5(Set formation)
-    M --- UC6(Search market)
-    M --- UC7(Buy player)
-    M --- UC8(List / quick-sell player)
+    V([Visitor])
+    M([Manager])
+    A([Admin])
+    subgraph System[Football Manager system]
+        direction TB
+        UC1(Register)
+        UC2(Log in)
+        UC3(View table / fixtures / match)
+        UC4(Claim club)
+        UC5(Set formation)
+        UC6(Search market)
+        UC7(Buy player)
+        UC8(List / quick-sell player)
+        UC9(Generate season)
+        UC10(Play week / season)
+        UC11(Reset season)
+    end
+    V --- UC1
+    V --- UC2
+    V --- UC3
     M --- UC3
-    A([Admin]) --- UC9(Generate season)
-    A --- UC10(Play week / season)
-    A --- UC11(Reset season)
-    A --- UC3
+    M --- UC4
+    M --- UC5
+    M --- UC6
+    M --- UC7
+    M --- UC8
+    UC3 --- A
+    UC9 --- A
+    UC10 --- A
+    UC11 --- A
 ```
+A manager is also a registered user, so the manager can do everything a visitor can.
 
 ### UC7 – Buy player
 - **Actor:** Manager. **Pre-condition:** logged in, owns a club.
@@ -241,40 +265,89 @@ Each goal gets a minute in 1–90 and a scorer chosen with weight `positionWeigh
 
 **League table.** One pass over played results to accumulate rows (O(m)), then `usort` with the spaceship operator on (points, GD, GF, name): O(n log n).
 
-### 6.4 Class diagram (main classes)
+### 6.4 Class diagrams (main classes)
+
+**Domain services and the Strategy pattern**
 
 ```mermaid
 classDiagram
+    direction LR
+    class LeagueService {
+      +generateSeason(seed) Season
+      +playNextWeek() list
+      +playRemaining() int
+      +reset() void
+      +table() list
+    }
+    class FixtureGenerator { +generate(teamIds, random) list~Fixture~ }
+    class MatchSimulator { +simulate(home, homeSquad, away, awaySquad, seed) SimulationOutcome }
+    class StandingsCalculator { +calculate(teams, fixtures, results) list~StandingRow~ }
+    class LineupSelector { +select(squad, formation) Lineup }
     class FormationStrategyInterface {
       <<interface>>
       +key() string
       +slots() array
       +adjust(TeamStrength) TeamStrength
     }
+    class RandomGeneratorInterface {
+      <<interface>>
+      +int(min, max) int
+      +float() float
+    }
+    LeagueService --> FixtureGenerator
+    LeagueService --> MatchSimulator
+    LeagueService --> StandingsCalculator
+    MatchSimulator --> LineupSelector
+    MatchSimulator --> RandomGeneratorInterface
+    LineupSelector --> FormationStrategyInterface
     FormationStrategyInterface <|.. Formation442
     FormationStrategyInterface <|.. Formation433
     FormationStrategyInterface <|.. Formation451
     FormationStrategyInterface <|.. Formation532
-    class LineupSelector { +select(players, formation) Lineup }
-    class MatchSimulator { +simulate(home, away, seed) SimulationOutcome }
-    class FixtureGenerator { +generate(teamIds, random) list }
-    class StandingsCalculator { +calculate(teams, fixtures, results) list~StandingRow~ }
-    class LeagueService { +generateSeason(seed) +playNextWeek() +playAll() +reset() }
-    class TransferService { +buy() +listPlayer() +delist() +quickSell() }
-    class RandomGeneratorInterface { <<interface>> +int(min,max) +float() }
     RandomGeneratorInterface <|.. SeededRandom
-    LeagueService --> FixtureGenerator
-    LeagueService --> MatchSimulator
-    MatchSimulator --> LineupSelector
-    LineupSelector --> FormationStrategyInterface
-    MatchSimulator --> RandomGeneratorInterface
-    LeagueService --> TransactionManagerInterface
+```
+
+**Storage and the Repository pattern** (Stage 3 adds `Pdo*` classes next to the `Json*` ones)
+
+```mermaid
+classDiagram
+    direction LR
+    class TransferService {
+      +buy(teamId, playerId) Transfer
+      +listPlayer(teamId, playerId, price) Player
+      +delist(teamId, playerId) Player
+      +quickSell(teamId, playerId) Transfer
+    }
+    class TransactionManagerInterface {
+      <<interface>>
+      +transactional(work) mixed
+    }
+    class PlayerRepositoryInterface {
+      <<interface>>
+      +findById(id) Player
+      +findByTeam(teamId) list
+      +searchMarket(search) MarketPage
+      +save(player) Player
+    }
+    class TeamRepositoryInterface {
+      <<interface>>
+      +findById(id) Team
+      +findByManager(userId) Team
+      +save(team) Team
+    }
+    class JsonStore {
+      +read(collection) list
+      +write(collection, rows) void
+      +transactional(work) mixed
+    }
     TransferService --> TransactionManagerInterface
+    TransferService --> PlayerRepositoryInterface
+    TransferService --> TeamRepositoryInterface
     TransactionManagerInterface <|.. JsonStore
-    class PlayerRepositoryInterface { <<interface>> }
-    class TeamRepositoryInterface { <<interface>> }
     PlayerRepositoryInterface <|.. JsonPlayerRepository
     TeamRepositoryInterface <|.. JsonTeamRepository
+    JsonPlayerRepository --> JsonStore
+    JsonTeamRepository --> JsonStore
 ```
 
 ### 6.5 Data model

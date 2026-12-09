@@ -8,7 +8,14 @@ a double round-robin season and simulates it week by week with a **seeded** matc
 replacing only the repository classes (`src/Repository/Json` → `src/Repository/Pdo`) and the
 wiring in `src/bootstrap.php`.
 
-Documents: [SRS](docs/SRS.md) · [Traceability table](docs/traceability.md) · [AI log](docs/ai-gunlugu.md)
+Documents: [SRS (PDF)](docs/SRS.pdf) · [SRS source](docs/SRS.md) · [Traceability table](docs/traceability.md) · [AI log](docs/ai-gunlugu.md) · [Team contributions](docs/katki.md)
+
+## Team
+
+| Name | Student number |
+|---|---|
+| Abdulaziz Wakah | 2207231586 |
+| Abdirisak Abdulle | 2207231516 |
 
 ## Requirements
 
@@ -65,6 +72,15 @@ views/             Templates (display only, every value escaped with e())
 data/              JSON data (git-ignored, created by the seed script)
 tests/             Unit/ and Integration/ PHPUnit tests
 docs/              SRS, traceability table, AI log
+```
+
+## SRS as PDF
+
+`docs/SRS.pdf` is generated from `docs/SRS.md`. After editing the Markdown, rebuild it
+(needs Node.js and Google Chrome):
+
+```bash
+sh tools/srs-pdf/build.sh
 ```
 
 ## Security

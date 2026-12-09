@@ -1,0 +1,9 @@
+{
+  "name": "srs-pdf",
+  "private": true,
+  "description": "Builds docs/SRS.pdf from docs/SRS.md (Markdown + Mermaid diagrams, printed by Chrome)",
+  "dependencies": {
+    "marked": "^15.0.0",
+    "mermaid": "^11.0.0"
+  }
+}
