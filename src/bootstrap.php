@@ -46,12 +46,14 @@ use App\Repository\UserRepositoryInterface;
 use App\Service\AuthService;
 use App\Service\Clock\ClockInterface;
 use App\Service\Clock\SystemClock;
+use App\Service\ClubStatsService;
 use App\Service\DemoScenario;
 use App\Service\FixtureGenerator;
 use App\Service\Formation\FormationRegistry;
 use App\Service\LeagueService;
 use App\Service\LineupSelector;
 use App\Service\MatchSimulator;
+use App\Service\PlayerAdminService;
 use App\Service\ReportService;
 use App\Service\Seeder;
 use App\Service\StandingsCalculator;
@@ -148,6 +150,16 @@ return static function (string $dataDir, ?Config $config = null): Container {
         $c->get(ClockInterface::class),
     ));
 
+    $c->set(ClubStatsService::class, static fn (Container $c) => new ClubStatsService(
+        $c->get(TeamRepositoryInterface::class),
+        $c->get(FixtureRepositoryInterface::class),
+        $c->get(ResultRepositoryInterface::class),
+    ));
+    $c->set(PlayerAdminService::class, static fn (Container $c) => new PlayerAdminService(
+        $c->get(TransactionManagerInterface::class),
+        $c->get(PlayerRepositoryInterface::class),
+        $c->get(TeamRepositoryInterface::class),
+    ));
     $c->set(DemoScenario::class, static fn (Container $c) => new DemoScenario(
         $c->get(LeagueService::class),
         $c->get(TransferService::class),

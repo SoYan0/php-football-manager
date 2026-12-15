@@ -18,6 +18,7 @@ final class MarketSearch
         public readonly int $page = 1,
         public readonly int $perPage = self::PER_PAGE,
         public readonly ?int $excludeTeamId = null,
+        public readonly MarketSort $sort = MarketSort::Rating,
     ) {
     }
 

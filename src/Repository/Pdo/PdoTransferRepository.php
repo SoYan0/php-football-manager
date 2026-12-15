@@ -22,6 +22,17 @@ final class PdoTransferRepository implements TransferRepositoryInterface
         ));
     }
 
+    public function findByPlayer(int $playerId): array
+    {
+        return array_map($this->map(...), $this->db->all(
+            'SELECT t.id, t.player_id, p.name AS player_name, t.from_team_id, t.to_team_id, t.fee, t.type, t.created_at
+             FROM transfers t JOIN players p ON p.id = t.player_id
+             WHERE t.player_id = ?
+             ORDER BY t.id DESC',
+            [$playerId],
+        ));
+    }
+
     public function add(Transfer $transfer): Transfer
     {
         $this->db->run(

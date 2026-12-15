@@ -23,6 +23,11 @@ final class JsonTransferRepository implements TransferRepositoryInterface
         return $transfers;
     }
 
+    public function findByPlayer(int $playerId): array
+    {
+        return array_values(array_filter($this->all(), static fn (Transfer $t): bool => $t->playerId === $playerId));
+    }
+
     public function add(Transfer $transfer): Transfer
     {
         return $this->store->transactional(function () use ($transfer): Transfer {
