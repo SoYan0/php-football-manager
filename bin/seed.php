@@ -3,26 +3,59 @@
 declare(strict_types=1);
 
 /**
- * Resets the JSON data and loads the demo data.
- * Usage: php bin/seed.php [seed]
+ * Empties the data and loads the demo data (MySQL or JSON, depending on STORAGE in .env).
+ *
+ * Usage: php bin/seed.php [seed] [--empty-season]
+ *   seed            random seed for players and budgets (default 2026)
+ *   --empty-season  only clubs and players; no season, matches or transfers
  */
 
+use App\Core\Config;
 use App\Core\Container;
+use App\Repository\Pdo\Database;
+use App\Service\DemoScenario;
 use App\Service\Seeder;
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+$root = dirname(__DIR__);
+require $root . '/vendor/autoload.php';
 
-$dataDir = dirname(__DIR__) . '/data';
-$seed = isset($argv[1]) && ctype_digit($argv[1]) ? (int) $argv[1] : 2026;
+/** @var list<string> $argv */
+$args = array_slice($argv, 1);
+$seed = 2026;
+foreach ($args as $arg) {
+    if (ctype_digit($arg)) {
+        $seed = (int) $arg;
+    }
+}
+$config = Config::load($root);
+$dataDir = $root . '/data';
 
-foreach (glob($dataDir . '/*.json') ?: [] as $file) {
-    unlink($file);
+/** @var callable(string, Config): Container $build */
+$build = require $root . '/src/bootstrap.php';
+$container = $build($dataDir, $config);
+
+try {
+    if ($config->storage() === 'mysql') {
+        $container->get(Database::class)->truncateAll();
+        $target = "MySQL database '" . $config->get('DB_NAME') . "'";
+    } else {
+        foreach (glob($dataDir . '/*.json') ?: [] as $file) {
+            unlink($file);
+        }
+        $target = 'data/ (JSON)';
+    }
+    $container->get(Seeder::class)->run($seed);
+    $story = in_array('--empty-season', $args, true) ? [] : $container->get(DemoScenario::class)->run();
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Seeding failed: ' . $e->getMessage() . "\n");
+    exit(1);
 }
 
-/** @var callable(string): Container $build */
-$build = require dirname(__DIR__) . '/src/bootstrap.php';
-$build($dataDir)->get(Seeder::class)->run($seed);
-
-echo "Demo data created in data/ (seed $seed).\n";
-echo 'Admin:   ' . Seeder::ADMIN_EMAIL . ' / ' . Seeder::ADMIN_PASSWORD . "\n";
-echo 'Manager: ' . Seeder::MANAGER_EMAIL . ' / ' . Seeder::MANAGER_PASSWORD . "\n";
+echo "Demo data loaded into $target (seed $seed).\n";
+foreach ($story as $line) {
+    echo "  - $line\n";
+}
+echo "\nTest accounts:\n";
+foreach (Seeder::ACCOUNTS as [$role, $email, $password]) {
+    printf("  %-8s %-26s %s\n", $role, $email, $password);
+}

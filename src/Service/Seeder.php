@@ -18,7 +18,8 @@ use App\Service\Random\SeededRandom;
 
 /**
  * Creates the demo data (FR-04): 10 fictional clubs with 16 players each,
- * 24 free agents, one admin and one demo manager. The same seed always
+ * 24 free agents, one admin and two managers (the second one has no club yet).
+ * The same seed always
  * produces the same data.
  */
 final class Seeder
@@ -27,6 +28,16 @@ final class Seeder
     public const ADMIN_PASSWORD = 'admin12345';
     public const MANAGER_EMAIL = 'manager@example.test';
     public const MANAGER_PASSWORD = 'manager12345';
+    /** A second manager without a club, to show claiming a club (FR-05). */
+    public const MANAGER2_EMAIL = 'manager2@example.test';
+    public const MANAGER2_PASSWORD = 'manager12345';
+
+    /** Test accounts printed by bin/seed.php and listed in the README: role, e-mail, password. */
+    public const ACCOUNTS = [
+        ['admin', self::ADMIN_EMAIL, self::ADMIN_PASSWORD],
+        ['manager', self::MANAGER_EMAIL, self::MANAGER_PASSWORD],
+        ['manager', self::MANAGER2_EMAIL, self::MANAGER2_PASSWORD],
+    ];
 
     /** name, short name, city, club level (average rating) */
     private const CLUBS = [
@@ -82,6 +93,7 @@ final class Seeder
             $now = $this->clock->now()->format(DATE_ATOM);
             $this->users->save(new User(0, 'League Admin', self::ADMIN_EMAIL, password_hash(self::ADMIN_PASSWORD, PASSWORD_DEFAULT), Role::Admin, $now));
             $manager = $this->users->save(new User(0, 'Demo Manager', self::MANAGER_EMAIL, password_hash(self::MANAGER_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
+            $this->users->save(new User(0, 'Second Manager', self::MANAGER2_EMAIL, password_hash(self::MANAGER2_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
 
             foreach (self::CLUBS as $index => [$name, $short, $city, $level]) {
                 $budget = $random->int(15, 40) * 100_000;            // €1.5M – €4.0M
