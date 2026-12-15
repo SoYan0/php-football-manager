@@ -7,27 +7,27 @@
  * @var array<int, string> $positions
  */
 ?>
-<p><a href="/fixtures?week=<?= e($fixture->week) ?>">← Week <?= e($fixture->week) ?></a></p>
+<p><a href="/fixtures?week=<?= e($fixture->week) ?>">← <?= e($fixture->week) ?>. hafta</a></p>
 <section class="card scoreboard">
     <div class="sb-team"><a href="/teams/<?= e($home->id) ?>"><?= e($home->name) ?></a></div>
-    <div class="sb-score"><?= $result === null ? 'vs' : e($result->homeGoals . ' – ' . $result->awayGoals) ?></div>
+    <div class="sb-score"><?= $result === null ? '–' : e($result->homeGoals . ' – ' . $result->awayGoals) ?></div>
     <div class="sb-team"><a href="/teams/<?= e($away->id) ?>"><?= e($away->name) ?></a></div>
 </section>
 
 <?php if ($result === null): ?>
-    <p class="alert alert-info">This match has not been played yet.</p>
+    <p class="alert alert-info">Bu maç henüz oynanmadı.</p>
 <?php else: ?>
     <div class="grid-2">
         <section class="card">
-            <h2>Goals</h2>
+            <h2>Goller</h2>
             <?php if ($result->events === []): ?>
-                <p class="muted">No goals – a 0–0 draw.</p>
+                <p class="muted">Gol yok: 0–0 berabere.</p>
             <?php else: ?>
                 <ul class="events">
                     <?php foreach ($result->events as $event): ?>
                         <li class="<?= $event->teamId === $home->id ? 'ev-home' : 'ev-away' ?>">
                             <span class="minute"><?= e($event->minute) ?>'</span>
-                            ⚽ <?= e($event->playerName) ?>
+                            ⚽ <a href="/players/<?= e($event->playerId) ?>"><?= e($event->playerName) ?></a>
                             <span class="muted">(<?= e($positions[$event->playerId] ?? '') ?>,
                                 <?= e($event->teamId === $home->id ? $home->shortName : $away->shortName) ?>)</span>
                         </li>
@@ -36,13 +36,13 @@
             <?php endif; ?>
         </section>
         <section class="card">
-            <h2>Team strength</h2>
+            <h2>Takım gücü</h2>
             <div class="table-wrap">
                 <table class="table">
                     <thead><tr><th class="left"></th><th><?= e($home->shortName) ?></th><th><?= e($away->shortName) ?></th></tr></thead>
                     <tbody>
-                    <tr><td class="left">Formation</td><td><?= e($result->homeFormation) ?></td><td><?= e($result->awayFormation) ?></td></tr>
-                    <?php foreach (['goalkeeping' => 'Goalkeeping', 'defence' => 'Defence', 'midfield' => 'Midfield', 'attack' => 'Attack'] as $key => $label): ?>
+                    <tr><td class="left">Diziliş</td><td><?= e($result->homeFormation) ?></td><td><?= e($result->awayFormation) ?></td></tr>
+                    <?php foreach (['goalkeeping' => 'Kaleci', 'defence' => 'Defans', 'midfield' => 'Orta saha', 'attack' => 'Hücum'] as $key => $label): ?>
                         <tr>
                             <td class="left"><?= e($label) ?></td>
                             <td><?= e(number_format($result->homeStrength->toArray()[$key], 1)) ?></td>
@@ -52,7 +52,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="muted small">Match seed: <?= e($result->seed) ?> · simulating again with the same seed and line-ups gives the same result.</p>
+            <p class="muted small">Maç tohumu: <?= e($result->seed) ?> · aynı tohum ve aynı kadrolarla yeniden simüle edildiğinde aynı sonuç çıkar.</p>
         </section>
     </div>
 <?php endif; ?>

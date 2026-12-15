@@ -6,6 +6,7 @@ namespace App\Repository\Pdo;
 
 use App\Model\MarketPage;
 use App\Model\MarketSearch;
+use App\Model\MarketSort;
 use App\Model\Player;
 use App\Repository\PlayerRepositoryInterface;
 
@@ -67,16 +68,37 @@ final class PdoPlayerRepository implements PlayerRepositoryInterface
             $params['max_price'] = $search->maxPrice;
         }
         $condition = implode(' AND ', $where);
+        $price = '(' . self::PRICE . ')';
+        $order = match ($search->sort) {     // fixed SQL per enum case: no user text in ORDER BY
+            MarketSort::Rating => "rating DESC, $price ASC",
+            MarketSort::PriceAsc => "$price ASC, rating DESC",
+            MarketSort::PriceDesc => "$price DESC, rating DESC",
+            MarketSort::Youngest => 'age ASC, rating DESC',
+        };
 
         $total = (int) $this->db->value("SELECT COUNT(*) FROM players WHERE $condition", $params);
         $rows = $this->db->all(
             'SELECT ' . self::COLUMNS . " FROM players WHERE $condition
-             ORDER BY rating DESC, (" . self::PRICE . ') ASC, name COLLATE utf8mb4_bin ASC, id ASC
-             LIMIT :limit OFFSET :offset',
+             ORDER BY $order, name COLLATE utf8mb4_bin ASC, id ASC
+             LIMIT :limit OFFSET :offset",
             $params + ['limit' => $search->perPage, 'offset' => $search->offset()],
         );
 
         return new MarketPage(array_map(Player::fromArray(...), $rows), $total, max(1, $search->page), $search->perPage);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->db->run('DELETE FROM players WHERE id = ?', [$id]);
+    }
+
+    public function hasHistory(int $id): bool
+    {
+        return (bool) $this->db->value(
+            'SELECT EXISTS (SELECT 1 FROM goal_events WHERE player_id = :a)
+                 OR EXISTS (SELECT 1 FROM transfers WHERE player_id = :b)',
+            ['a' => $id, 'b' => $id],
+        );
     }
 
     public function save(Player $player): Player

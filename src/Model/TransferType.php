@@ -14,8 +14,8 @@ enum TransferType: string
     public function label(): string
     {
         return match ($this) {
-            self::Purchase => 'Purchase',
-            self::QuickSale => 'Quick sale',
+            self::Purchase => 'Satın alma',
+            self::QuickSale => 'Hızlı satış',
         };
     }
 }

@@ -15,7 +15,7 @@ final class ReportController extends Controller
         $reports = $this->container->get(ReportService::class);
 
         return $this->render('reports/index', [
-            'title' => 'Statistics',
+            'title' => 'İstatistikler',
             'scorers' => $reports->topScorers(10),
             'summary' => $reports->summary(),
             'biggestWin' => $reports->biggestWin(),

@@ -20,7 +20,7 @@ final class AdminController extends Controller
         $league = $this->container->get(LeagueService::class);
 
         return $this->render('admin/index', [
-            'title' => 'Season control',
+            'title' => 'Sezon yönetimi',
             'season' => $league->season(),
             'currentWeek' => $league->currentWeek(),
             'nextWeek' => $league->nextWeek(),
@@ -35,7 +35,7 @@ final class AdminController extends Controller
         $this->requireAdmin();
         $seedInput = $request->input('seed');
         if (!ctype_digit($seedInput) || strlen($seedInput) > 10) {
-            $this->session->flashForm($request->oldInput(['_csrf']), ['seed' => 'The seed must be a whole number (0 – 2147483647).']);
+            $this->session->flashForm($request->oldInput(['_csrf']), ['seed' => 'Tohum bir tam sayı olmalıdır (0 – 2147483647).']);
 
             return $this->redirect('/admin');
         }
@@ -43,7 +43,7 @@ final class AdminController extends Controller
         return $this->run(function (LeagueService $league) use ($seedInput): string {
             $season = $league->generateSeason((int) $seedInput);
 
-            return sprintf('Season generated with seed %d: %d weeks.', $season->seed, $season->totalWeeks);
+            return sprintf('Sezon %d tohumu ile oluşturuldu: %d hafta.', $season->seed, $season->totalWeeks);
         });
     }
 
@@ -55,7 +55,7 @@ final class AdminController extends Controller
         return $this->run(function (LeagueService $league): string {
             $results = $league->playNextWeek();
 
-            return sprintf('Week %d played (%d matches).', $league->currentWeek(), count($results));
+            return sprintf('%d. hafta oynandı (%d maç).', $league->currentWeek(), count($results));
         });
     }
 
@@ -76,7 +76,7 @@ final class AdminController extends Controller
         return $this->run(function (LeagueService $league): string {
             $league->reset();
 
-            return 'The season was reset. Generate a new fixture list to start again.';
+            return 'Sezon sıfırlandı. Yeniden başlamak için yeni bir fikstür oluşturun.';
         });
     }
 

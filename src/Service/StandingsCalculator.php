@@ -12,6 +12,7 @@ use App\Model\Team;
 /**
  * Builds the league table (FR-15, FR-16).
  *
+ * Fixtures are taken in week order so the "form" column (last 5 results, FR-27) is right.
  * One pass over the results accumulates the rows (O(m)), then usort orders them:
  * points desc, goal difference desc, goals for desc, team name asc (O(n log n)).
  */
@@ -35,6 +36,7 @@ final class StandingsCalculator
             $resultByFixture[$result->fixtureId] = $result;
         }
 
+        usort($fixtures, static fn (Fixture $a, Fixture $b): int => [$a->week, $a->id] <=> [$b->week, $b->id]);
         foreach ($fixtures as $fixture) {
             $result = $resultByFixture[$fixture->id] ?? null;
             if (!$fixture->played || $result === null) {

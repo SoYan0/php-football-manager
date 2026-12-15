@@ -17,7 +17,7 @@ final class AuthController extends Controller
             return $this->redirect('/');
         }
 
-        return $this->render('auth/login', ['title' => 'Log in']);
+        return $this->render('auth/login', ['title' => 'Giriş yap']);
     }
 
     public function login(Request $request): Response
@@ -27,7 +27,7 @@ final class AuthController extends Controller
             ->attempt($request->input('email'), $request->rawInput('password'));
 
         if ($user === null) {
-            $this->session->flashForm($request->oldInput(['password', '_csrf']), ['email' => 'Wrong e-mail or password.']);
+            $this->session->flashForm($request->oldInput(['password', '_csrf']), ['email' => 'E-posta veya şifre hatalı.']);
 
             return $this->redirect('/login');
         }
@@ -35,7 +35,7 @@ final class AuthController extends Controller
         $this->session->regenerate();   // prevents session fixation
         $this->csrf->rotate();
         $this->session->set('user_id', $user->id);
-        $this->flash('success', 'Welcome back, ' . $user->name . '!');
+        $this->flash('success', 'Tekrar hoş geldiniz, ' . $user->name . '!');
 
         return $this->redirect($user->isAdmin() ? '/admin' : '/');
     }
@@ -46,7 +46,7 @@ final class AuthController extends Controller
             return $this->redirect('/');
         }
 
-        return $this->render('auth/register', ['title' => 'Register']);
+        return $this->render('auth/register', ['title' => 'Kayıt ol']);
     }
 
     public function register(Request $request): Response
@@ -68,7 +68,7 @@ final class AuthController extends Controller
         $this->session->regenerate();
         $this->csrf->rotate();
         $this->session->set('user_id', $user->id);
-        $this->flash('success', 'Account created. Now pick a club to manage.');
+        $this->flash('success', 'Hesabınız oluşturuldu. Şimdi yöneteceğiniz kulübü seçin.');
 
         return $this->redirect('/teams');
     }

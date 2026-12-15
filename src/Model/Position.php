@@ -14,10 +14,10 @@ enum Position: string
     public function label(): string
     {
         return match ($this) {
-            self::Goalkeeper => 'Goalkeeper',
-            self::Defender => 'Defender',
-            self::Midfielder => 'Midfielder',
-            self::Forward => 'Forward',
+            self::Goalkeeper => 'Kaleci',
+            self::Defender => 'Defans',
+            self::Midfielder => 'Orta saha',
+            self::Forward => 'Forvet',
         };
     }
 

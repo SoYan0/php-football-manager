@@ -81,6 +81,16 @@ $c->set(PlayerRepositoryInterface::class, static fn () => new class ($players) i
     {
         return $this->inner->save($player);
     }
+
+    public function delete(int $id): void
+    {
+        $this->inner->delete($id);
+    }
+
+    public function hasHistory(int $id): bool
+    {
+        return $this->inner->hasHistory($id);
+    }
 });
 $seasons = $c->get(SeasonRepositoryInterface::class);
 $c->set(SeasonRepositoryInterface::class, static fn () => new class ($seasons) implements SeasonRepositoryInterface {

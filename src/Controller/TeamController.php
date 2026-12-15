@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\ValidationException;
 use App\Repository\PlayerRepositoryInterface;
 use App\Service\Formation\FormationRegistry;
+use App\Service\ClubStatsService;
 use App\Service\TeamService;
 use App\Service\TransferService;
 use DomainException;
@@ -30,12 +31,12 @@ final class TeamController extends Controller
             ];
         }
 
-        return $this->render('teams/index', ['title' => 'Clubs', 'teams' => $teams]);
+        return $this->render('teams/index', ['title' => 'Kulüpler', 'teams' => $teams]);
     }
 
     public function show(Request $request): Response
     {
-        $team = $this->teams()->findById($request->routeInt('id')) ?? throw HttpException::notFound('Club not found.');
+        $team = $this->teams()->findById($request->routeInt('id')) ?? throw HttpException::notFound('Kulüp bulunamadı.');
         $service = $this->container->get(TeamService::class);
         $user = $this->user();
         $isOwner = $user !== null && $team->managerId === $user->id;
@@ -50,6 +51,7 @@ final class TeamController extends Controller
             'formations' => $this->container->get(FormationRegistry::class)->all(),
             'minSquad' => TransferService::MIN_SQUAD,
             'quickSalePercent' => TransferService::QUICK_SALE_PERCENT,
+            'stats' => $this->container->get(ClubStatsService::class)->clubStats($team->id),
         ]);
     }
 
@@ -69,7 +71,7 @@ final class TeamController extends Controller
 
             return $this->redirect('/teams');
         }
-        $this->flash('success', 'You are now the manager of ' . $team->name . '. Good luck!');
+        $this->flash('success', 'Artık ' . $team->name . ' kulübünün menajerisiniz. Bol şans!');
 
         return $this->redirect('/teams/' . $team->id);
     }
@@ -80,7 +82,7 @@ final class TeamController extends Controller
         $team = $this->requireOwnTeam();
         try {
             $this->container->get(TeamService::class)->setFormation($team->id, $request->input('formation'));
-            $this->flash('success', 'Formation changed to ' . $request->input('formation') . '.');
+            $this->flash('success', 'Diziliş ' . $request->input('formation') . ' olarak değiştirildi.');
         } catch (ValidationException $e) {
             $this->flash('error', implode(' ', $e->errors));
         }

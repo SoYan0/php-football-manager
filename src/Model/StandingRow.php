@@ -15,6 +15,10 @@ final class StandingRow
     public int $lost = 0;
     public int $goalsFor = 0;
     public int $goalsAgainst = 0;
+    /** @var list<string> last results, oldest first: W (win), D (draw), L (loss) – FR-27 */
+    public array $form = [];
+
+    public const FORM_LENGTH = 5;
 
     public function __construct(
         public readonly int $teamId,
@@ -29,11 +33,15 @@ final class StandingRow
         $this->goalsAgainst += $conceded;
         if ($scored > $conceded) {
             $this->won++;
+            $result = 'W';
         } elseif ($scored === $conceded) {
             $this->drawn++;
+            $result = 'D';
         } else {
             $this->lost++;
+            $result = 'L';
         }
+        $this->form = array_slice([...$this->form, $result], -self::FORM_LENGTH);
     }
 
     public function points(): int
@@ -47,7 +55,7 @@ final class StandingRow
     }
 
     /**
-     * @return array<string, int|string>
+     * @return array<string, int|string|list<string>>
      */
     public function toArray(int $position): array
     {
@@ -63,6 +71,7 @@ final class StandingRow
             'goals_against' => $this->goalsAgainst,
             'goal_difference' => $this->goalDifference(),
             'points' => $this->points(),
+            'form' => $this->form,
         ];
     }
 }

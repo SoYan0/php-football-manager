@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Core\Request;
 use App\Core\Response;
 use App\Model\MarketSearch;
+use App\Model\MarketSort;
 use App\Model\Position;
 use App\Repository\PlayerRepositoryInterface;
 use App\Repository\TransferRepositoryInterface;
@@ -23,7 +24,7 @@ final class TransferController extends Controller
         $page = $this->container->get(PlayerRepositoryInterface::class)->searchMarket($search);
 
         return $this->render('transfers/market', [
-            'title' => 'Transfer market',
+            'title' => 'Transfer pazarı',
             'page' => $page,
             'search' => $search,
             'searchErrors' => $errors,
@@ -40,7 +41,7 @@ final class TransferController extends Controller
         $team = $this->requireOwnTeam();
         try {
             $transfer = $this->container->get(TransferService::class)->buy($team->id, $request->routeInt('id'));
-            $this->flash('success', sprintf('%s joined %s for %s.', $transfer->playerName, $team->name, money($transfer->fee)));
+            $this->flash('success', sprintf('%s, %s karşılığında %s kadrosuna katıldı.', $transfer->playerName, money($transfer->fee), $team->name));
         } catch (TransferException $e) {
             $this->flash('error', $e->getMessage());
         }
@@ -54,13 +55,13 @@ final class TransferController extends Controller
         $team = $this->requireOwnTeam();
         $price = $request->input('asking_price');
         if (!ctype_digit($price)) {
-            $this->flash('error', 'The asking price must be a whole number of euros, e.g. 750000.');
+            $this->flash('error', 'İstenen fiyat tam sayı (euro) olmalıdır, ör. 750000.');
 
             return $this->redirect('/teams/' . $team->id);
         }
         try {
             $player = $this->container->get(TransferService::class)->listPlayer($team->id, $request->routeInt('id'), (int) $price);
-            $this->flash('success', sprintf('%s is on the transfer list for %s.', $player->name, money((int) $price)));
+            $this->flash('success', sprintf('%s, %s fiyatla transfer listesine kondu.', $player->name, money((int) $price)));
         } catch (TransferException $e) {
             $this->flash('error', $e->getMessage());
         }
@@ -74,7 +75,7 @@ final class TransferController extends Controller
         $team = $this->requireOwnTeam();
         try {
             $player = $this->container->get(TransferService::class)->delist($team->id, $request->routeInt('id'));
-            $this->flash('success', $player->name . ' was removed from the transfer list.');
+            $this->flash('success', $player->name . ' transfer listesinden çıkarıldı.');
         } catch (TransferException $e) {
             $this->flash('error', $e->getMessage());
         }
@@ -88,7 +89,7 @@ final class TransferController extends Controller
         $team = $this->requireOwnTeam();
         try {
             $transfer = $this->container->get(TransferService::class)->quickSell($team->id, $request->routeInt('id'));
-            $this->flash('success', sprintf('%s was sold for %s.', $transfer->playerName, money($transfer->fee)));
+            $this->flash('success', sprintf('%s, %s karşılığında satıldı.', $transfer->playerName, money($transfer->fee)));
         } catch (TransferException $e) {
             $this->flash('error', $e->getMessage());
         }
@@ -99,7 +100,7 @@ final class TransferController extends Controller
     public function history(Request $request): Response
     {
         return $this->render('transfers/history', [
-            'title' => 'Transfer history',
+            'title' => 'Transfer geçmişi',
             'transfers' => $this->container->get(TransferRepositoryInterface::class)->all(),
             'teamNames' => $this->teamNames(),
         ]);
@@ -120,7 +121,7 @@ final class TransferController extends Controller
         if ($positionInput !== '') {
             $position = Position::tryFrom($positionInput);
             if ($position === null) {
-                $errors[] = 'Unknown position.';
+                $errors[] = 'Bilinmeyen mevki.';
             }
         }
 
@@ -130,13 +131,23 @@ final class TransferController extends Controller
             if (ctype_digit($maxInput)) {
                 $maxPrice = (int) $maxInput;
             } else {
-                $errors[] = 'Maximum price must be a whole number of euros.';
+                $errors[] = 'En yüksek fiyat tam sayı (euro) olmalıdır.';
+            }
+        }
+
+        $sort = MarketSort::Rating;
+        $sortInput = $request->query('sort');
+        if ($sortInput !== '') {
+            $sort = MarketSort::tryFrom($sortInput);   // whitelist (FR-30)
+            if ($sort === null) {
+                $errors[] = 'Bilinmeyen sıralama.';
+                $sort = MarketSort::Rating;
             }
         }
 
         $page = max(1, (int) $request->query('page', '1'));
 
-        return [new MarketSearch($name, $position, $maxPrice, $page, MarketSearch::PER_PAGE, $excludeTeamId), $errors];
+        return [new MarketSearch($name, $position, $maxPrice, $page, MarketSearch::PER_PAGE, $excludeTeamId, $sort), $errors];
     }
 
     /** Keeps the user's search filters after buying. */
@@ -146,6 +157,7 @@ final class TransferController extends Controller
             'name' => $request->input('r_name'),
             'position' => $request->input('r_position'),
             'max_price' => $request->input('r_max_price'),
+            'sort' => $request->input('r_sort') === MarketSort::Rating->value ? '' : $request->input('r_sort'),
         ], static fn (string $v): bool => $v !== ''));
 
         return $query === '' ? '' : '?' . $query;

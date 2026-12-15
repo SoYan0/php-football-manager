@@ -37,15 +37,15 @@ final class AuthService
 
         $nameLength = mb_strlen($name);
         if ($nameLength < 2 || $nameLength > 50) {
-            $errors['name'] = 'Name must be 2–50 characters.';
+            $errors['name'] = 'Ad 2–50 karakter olmalıdır.';
         }
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Enter a valid e-mail address.';
+            $errors['email'] = 'Geçerli bir e-posta adresi girin.';
         }
         if (strlen($password) < self::MIN_PASSWORD || strlen($password) > self::MAX_PASSWORD) {
-            $errors['password'] = sprintf('Password must be %d–%d characters.', self::MIN_PASSWORD, self::MAX_PASSWORD);
+            $errors['password'] = sprintf('Şifre %d–%d karakter olmalıdır.', self::MIN_PASSWORD, self::MAX_PASSWORD);
         } elseif (!hash_equals($password, $confirmation)) {
-            $errors['password_confirmation'] = 'The passwords do not match.';
+            $errors['password_confirmation'] = 'Şifreler eşleşmiyor.';
         }
         if ($errors !== []) {
             throw new ValidationException($errors);
@@ -53,7 +53,7 @@ final class AuthService
 
         return $this->tx->transactional(function () use ($name, $email, $password): User {
             if ($this->users->findByEmail($email) !== null) {
-                throw new ValidationException(['email' => 'This e-mail is already registered.']);
+                throw new ValidationException(['email' => 'Bu e-posta adresi zaten kayıtlı.']);
             }
 
             return $this->users->save(new User(

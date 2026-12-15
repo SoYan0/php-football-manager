@@ -1,4 +1,4 @@
-// Football Manager – progressive enhancement. Every page also works without JavaScript.
+// Futbol Menajerlik – aşamalı iyileştirme: her sayfa JavaScript olmadan da çalışır.
 (function () {
     'use strict';
 
@@ -32,6 +32,8 @@
 
     function signed(n) { return (n > 0 ? '+' : '') + n; }
 
+    const FORM_LABELS = { W: 'G', D: 'B', L: 'M' };
+
     // FR-23: league table refreshes from /api/standings every 10 seconds.
     const standings = document.getElementById('standings-table');
     if (standings) {
@@ -55,6 +57,9 @@
                             el('td', { class: 'hide-sm', text: row.goals_against }),
                             el('td', { text: signed(row.goal_difference) }),
                             el('td', {}, [el('strong', { text: row.points })]),
+                            el('td', { class: 'hide-sm form-cell' }, (row.form || []).map(function (r) {
+                                return el('span', { class: 'form form-' + r, text: FORM_LABELS[r] || r });
+                            })),
                         ]);
                     }));
                     const week = document.getElementById('standings-week');
@@ -74,21 +79,22 @@
 
         const buyForm = function (player) {
             const hidden = function (name, value) { return el('input', { type: 'hidden', name: name, value: value }); };
-            const button = el('button', { class: 'btn btn-small', type: 'submit', text: 'Buy' });
+            const button = el('button', { class: 'btn btn-small', type: 'submit', text: 'Satın al' });
             if (!player.affordable) {
                 button.disabled = true;
-                button.title = 'Not enough budget';
+                button.title = 'Bütçe yetersiz';
             }
             const f = el('form', {
                 method: 'post',
                 action: '/transfers/' + player.id + '/buy',
                 class: 'inline',
-                'data-confirm': 'Buy ' + player.name + ' for ' + player.price_label + '?',
+                'data-confirm': player.name + ', ' + player.price_label + ' karşılığında alınsın mı?',
             }, [
                 hidden('_csrf', table.dataset.csrf),
                 hidden('r_name', form.elements.name.value),
                 hidden('r_position', form.elements.position.value),
                 hidden('r_max_price', form.elements.max_price.value),
+                hidden('r_sort', form.elements.sort.value),
                 button,
             ]);
             return f;
@@ -107,7 +113,7 @@
                     body.replaceChildren.apply(body, data.players.map(function (p) {
                         return el('tr', {}, [
                             el('td', {}, [el('span', { class: 'pos pos-' + p.position, text: p.position })]),
-                            el('td', { class: 'left', text: p.name }),
+                            el('td', { class: 'left' }, [el('a', { href: p.url, text: p.name })]),
                             el('td', { class: 'hide-sm', text: p.age }),
                             el('td', { text: p.rating }),
                             el('td', { class: 'hide-sm left', text: p.club }),
@@ -117,14 +123,15 @@
                     }));
                     document.getElementById('market-total').textContent = data.total;
                     const pager = document.getElementById('market-pager');
-                    if (pager) { pager.replaceChildren(el('span', { text: 'Page 1 of ' + data.pages + ' – use Search to page' })); }
+                    if (pager) { pager.replaceChildren(el('span', { text: 'Sayfa 1 / ' + data.pages + ' – sayfalar için Ara düğmesini kullanın' })); }
                 })
                 .catch(function () { /* the normal form submit still works */ });
         };
 
-        form.addEventListener('input', function () {
+        // 'change' covers the select boxes (sort, position) in every browser.
+        ['input', 'change'].forEach(function (type) { form.addEventListener(type, function () {
             clearTimeout(timer);
             timer = setTimeout(search, 300);
-        });
+        }); });
     }
 })();

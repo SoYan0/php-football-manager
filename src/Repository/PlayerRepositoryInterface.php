@@ -24,4 +24,9 @@ interface PlayerRepositoryInterface
     public function searchMarket(MarketSearch $search): MarketPage;
 
     public function save(Player $player): Player;
+
+    public function delete(int $id): void;
+
+    /** True when the player has scored or been transferred: such a player is kept for the history (FR-26). */
+    public function hasHistory(int $id): bool;
 }

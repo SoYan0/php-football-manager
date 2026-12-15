@@ -9,38 +9,38 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($title ?? 'Football Manager') ?> · Football Manager</title>
+    <title><?= e($title ?? 'Futbol Menajerlik') ?> · Futbol Menajerlik</title>
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
     <div class="container topbar-inner">
-        <a class="brand" href="/">⚽ Football Manager</a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+        <a class="brand" href="/">⚽ Futbol Menajerlik</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menü</button>
         <nav id="main-nav" class="nav">
-            <a href="/standings">Table</a>
-            <a href="/fixtures">Fixtures</a>
-            <a href="/teams">Clubs</a>
-            <a href="/transfers">Market</a>
-            <a href="/stats">Stats</a>
+            <a href="/standings">Puan tablosu</a>
+            <a href="/fixtures">Fikstür</a>
+            <a href="/teams">Kulüpler</a>
+            <a href="/transfers">Transfer</a>
+            <a href="/stats">İstatistik</a>
             <?php if ($currentTeam !== null): ?>
-                <a href="/teams/<?= e($currentTeam->id) ?>" class="nav-strong">My club</a>
+                <a href="/teams/<?= e($currentTeam->id) ?>" class="nav-strong">Kulübüm</a>
             <?php endif; ?>
             <?php if ($currentUser !== null && $currentUser->isAdmin()): ?>
-                <a href="/admin" class="nav-strong">Admin</a>
+                <a href="/admin" class="nav-strong">Yönetim</a>
             <?php endif; ?>
             <?php if ($currentUser === null): ?>
-                <a href="/login">Log in</a>
-                <a href="/register" class="btn btn-small">Register</a>
+                <a href="/login">Giriş yap</a>
+                <a href="/register" class="btn btn-small">Kayıt ol</a>
             <?php else: ?>
                 <form method="post" action="/logout" class="inline">
                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
-                    <button type="submit" class="link-button">Log out (<?= e($currentUser->name) ?>)</button>
+                    <button type="submit" class="link-button">Çıkış (<?= e($currentUser->name) ?>)</button>
                 </form>
             <?php endif; ?>
         </nav>
@@ -55,7 +55,7 @@
 </main>
 
 <footer class="footer container">
-    PHP Programming term project · Stage 2 (JSON storage)
+    PHP Programlama dönem projesi #3 · Abdulaziz Wakah · Abdirisak Abdulle
 </footer>
 </body>
 </html>

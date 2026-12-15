@@ -15,7 +15,7 @@ final class Formation442 implements FormationStrategyInterface
 
     public function description(): string
     {
-        return 'Balanced: no bonus, no penalty.';
+        return 'Dengeli: bonus da ceza da yok.';
     }
 
     public function slots(): array

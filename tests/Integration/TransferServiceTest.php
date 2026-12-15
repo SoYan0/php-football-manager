@@ -79,7 +79,7 @@ final class TransferServiceTest extends TestCase
             $this->service->buy(1, $player->id);
             self::fail('Expected a TransferException.');
         } catch (TransferException $e) {
-            self::assertStringContainsString('Not enough budget', $e->getMessage());
+            self::assertStringContainsString('Bütçe yetersiz', $e->getMessage());
         }
         self::assertSame(2, $this->players->findById($player->id)?->teamId);
         self::assertSame(100_000, $this->teams->findById(1)?->budget);
@@ -92,7 +92,7 @@ final class TransferServiceTest extends TestCase
         $player = $this->players->findByTeam(2)[5];
 
         $this->expectException(TransferException::class);
-        $this->expectExceptionMessage('not for sale');
+        $this->expectExceptionMessage('satılık değil');
         $this->service->buy(1, $player->id);
     }
 
@@ -114,7 +114,7 @@ final class TransferServiceTest extends TestCase
         $player = $this->listedSellerPlayer(1000);
 
         $this->expectException(TransferException::class);
-        $this->expectExceptionMessage('maximum');
+        $this->expectExceptionMessage('en fazla');
         $this->service->buy(1, $player->id);
     }
 
@@ -124,7 +124,7 @@ final class TransferServiceTest extends TestCase
         $player = $this->listedSellerPlayer(1000);
 
         $this->expectException(TransferException::class);
-        $this->expectExceptionMessage('at least 14');
+        $this->expectExceptionMessage('en az 14');
         $this->service->buy(1, $player->id);
     }
 

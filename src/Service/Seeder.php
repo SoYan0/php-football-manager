@@ -91,9 +91,9 @@ final class Seeder
 
         $this->tx->transactional(function () use ($random): void {
             $now = $this->clock->now()->format(DATE_ATOM);
-            $this->users->save(new User(0, 'League Admin', self::ADMIN_EMAIL, password_hash(self::ADMIN_PASSWORD, PASSWORD_DEFAULT), Role::Admin, $now));
-            $manager = $this->users->save(new User(0, 'Demo Manager', self::MANAGER_EMAIL, password_hash(self::MANAGER_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
-            $this->users->save(new User(0, 'Second Manager', self::MANAGER2_EMAIL, password_hash(self::MANAGER2_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
+            $this->users->save(new User(0, 'Lig Yöneticisi', self::ADMIN_EMAIL, password_hash(self::ADMIN_PASSWORD, PASSWORD_DEFAULT), Role::Admin, $now));
+            $manager = $this->users->save(new User(0, 'Demo Menajer', self::MANAGER_EMAIL, password_hash(self::MANAGER_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
+            $this->users->save(new User(0, 'İkinci Menajer', self::MANAGER2_EMAIL, password_hash(self::MANAGER2_PASSWORD, PASSWORD_DEFAULT), Role::Manager, $now));
 
             foreach (self::CLUBS as $index => [$name, $short, $city, $level]) {
                 $budget = $random->int(15, 40) * 100_000;            // €1.5M – €4.0M

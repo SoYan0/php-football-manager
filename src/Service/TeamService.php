@@ -32,15 +32,15 @@ final class TeamService
     public function claim(User $user, int $teamId): Team
     {
         if ($user->isAdmin()) {
-            throw new DomainException('Administrators run the league and cannot manage a club.');
+            throw new DomainException('Yöneticiler ligi yönetir; kulüp yönetemez.');
         }
 
         return $this->tx->transactional(function () use ($user, $teamId): Team {
             $current = $this->teams->findByManager($user->id);
             if ($current !== null) {
-                throw new DomainException('You already manage ' . $current->name . '.');
+                throw new DomainException('Zaten ' . $current->name . ' kulübünü yönetiyorsunuz.');
             }
-            $team = $this->teams->findById($teamId) ?? throw new DomainException('Club not found.');
+            $team = $this->teams->findById($teamId) ?? throw new DomainException('Kulüp bulunamadı.');
             if ($team->managerId !== null) {
                 throw new DomainException($team->name . ' already has a manager.');
             }
@@ -53,11 +53,11 @@ final class TeamService
     public function setFormation(int $teamId, string $formation): Team
     {
         if (!$this->formations->has($formation)) {
-            throw new ValidationException(['formation' => 'Choose one of the listed formations.']);
+            throw new ValidationException(['formation' => 'Listelenen dizilişlerden birini seçin.']);
         }
 
         return $this->tx->transactional(function () use ($teamId, $formation): Team {
-            $team = $this->teams->findById($teamId) ?? throw new DomainException('Club not found.');
+            $team = $this->teams->findById($teamId) ?? throw new DomainException('Kulüp bulunamadı.');
             $team->formation = $formation;
 
             return $this->teams->save($team);

@@ -6,6 +6,7 @@ namespace App\Repository\Json;
 
 use App\Model\MarketPage;
 use App\Model\MarketSearch;
+use App\Model\MarketSort;
 use App\Model\Player;
 use App\Repository\PlayerRepositoryInterface;
 
@@ -70,8 +71,12 @@ final class JsonPlayerRepository implements PlayerRepositoryInterface
             return $search->maxPrice === null || $p->price() <= $search->maxPrice;
         });
 
-        usort($matches, static fn (Player $a, Player $b): int
-            => [$b->rating, $a->price(), $a->name] <=> [$a->rating, $b->price(), $b->name]);
+        usort($matches, static fn (Player $a, Player $b): int => match ($search->sort) {
+            MarketSort::Rating => [$b->rating, $a->price(), $a->name, $a->id] <=> [$a->rating, $b->price(), $b->name, $b->id],
+            MarketSort::PriceAsc => [$a->price(), $b->rating, $a->name, $a->id] <=> [$b->price(), $a->rating, $b->name, $b->id],
+            MarketSort::PriceDesc => [$b->price(), $b->rating, $a->name, $a->id] <=> [$a->price(), $a->rating, $b->name, $b->id],
+            MarketSort::Youngest => [$a->age, $b->rating, $a->name, $a->id] <=> [$b->age, $a->rating, $b->name, $b->id],
+        });
 
         return new MarketPage(
             array_slice($matches, $search->offset(), $search->perPage),
@@ -79,6 +84,35 @@ final class JsonPlayerRepository implements PlayerRepositoryInterface
             max(1, $search->page),
             $search->perPage,
         );
+    }
+
+    public function delete(int $id): void
+    {
+        $this->store->transactional(function () use ($id): void {
+            $rows = array_values(array_filter(
+                $this->store->read(self::COLLECTION),
+                static fn (array $row): bool => ($row['id'] ?? null) !== $id,
+            ));
+            $this->store->write(self::COLLECTION, $rows);
+        });
+    }
+
+    public function hasHistory(int $id): bool
+    {
+        foreach ($this->store->read('transfers') as $transfer) {
+            if (($transfer['player_id'] ?? null) === $id) {
+                return true;
+            }
+        }
+        foreach ($this->store->read('results') as $result) {
+            foreach (is_array($result['events'] ?? null) ? $result['events'] : [] as $event) {
+                if (is_array($event) && ($event['player_id'] ?? null) === $id) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function save(Player $player): Player

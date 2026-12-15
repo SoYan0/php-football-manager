@@ -76,6 +76,27 @@ final class StandingsCalculatorTest extends TestCase
         self::assertSame(8, array_sum(array_map(static fn (StandingRow $r): int => $r->played, $table)));
     }
 
+    public function testFormShowsTheLastFiveResultsInWeekOrder(): void
+    {
+        // Team 1 plays 6 matches, given out of order: weeks 6,1,2,3,4,5.
+        $plan = [6 => [1, 2, 0], 1 => [1, 2, 0], 2 => [1, 3, 1], 3 => [1, 1, 1], 4 => [1, 2, 3], 5 => [2, 1, 0]];  // [home, homeGoals, awayGoals]
+        $fixtures = [];
+        $results = [];
+        $id = 1;
+        foreach ($plan as $week => [$home, $hg, $ag]) {
+            $away = $home === 1 ? 2 : 1;
+            $fixtures[] = new Fixture($id, $week, $home, $away, true);
+            $results[] = $this->makeResult($id, $hg, $ag);
+            $id++;
+        }
+        $rows = $this->byId((new StandingsCalculator())->calculate([Factory::team(1), Factory::team(2)], $fixtures, $results));
+
+        // weeks 1..6 for team 1: W W D L L W  -> last five: W D L L W
+        self::assertSame(['W', 'D', 'L', 'L', 'W'], $rows[1]->form);
+        self::assertSame(['L', 'D', 'W', 'W', 'L'], $rows[2]->form);
+        self::assertSame(['W', 'D', 'L', 'L', 'W'], $rows[1]->toArray(1)['form']);
+    }
+
     /**
      * @param list<array{int, int, int, int}> $matches [home, away, homeGoals, awayGoals]
      * @return list<StandingRow>
