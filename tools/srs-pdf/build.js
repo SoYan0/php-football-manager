@@ -5,14 +5,14 @@ const [depsDir, mdFile, outHtml] = process.argv.slice(2);
 const marked = require(path.join(depsDir, 'node_modules/marked'));
 
 const md = fs.readFileSync(mdFile, 'utf8');
-const tr = /\.tr\.md$/.test(mdFile); // SRS.tr.md -> Turkish cover and footer
+const tr = /(\.tr|\/srs)\.md$/.test(mdFile); // docs/srs.md (Turkish) -> Turkish cover and footer
 const T = tr ? {
   lang: 'tr', title: 'SRS – Futbol Menajerlik Oyunu', footer: 'Futbol Menajerlik – SRS  ·  sayfa ',
   kicker: 'Yazılım Gereksinim Belirtimi', h1: 'Futbol Menajerlik Oyunu',
-  h2: 'PHP Programlama – Dönem Projesi #3 · Aşama 2 (JSON ile veri saklama)',
+  h2: 'PHP Programlama – Dönem Projesi #3 · Aşama 3 (MySQL veritabanı)',
   rows: [['Ders', 'PHP Programlama'], ['Öğretim üyesi', 'Mustafa Nuri Ural'],
     ['Grup üyeleri', 'Abdulaziz Wakah – 2207231586<br>Abdirisak Abdulle – 2207231516'],
-    ['Belge sürümü', '1.0'], ['Tarih', '9 Aralık 2026'],
+    ['Belge sürümü', '2.0'], ['Tarih', '15 Aralık 2026'],
     ['Standart', 'IEEE 830 / ISO/IEC/IEEE 29148 yapısından uyarlanmıştır']],
 } : {
   lang: 'en', title: 'SRS – Football Manager', footer: 'Football Manager – SRS  ·  page ',

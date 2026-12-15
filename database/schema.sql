@@ -1,5 +1,5 @@
--- Football Manager: full database schema (generated from database/migrations by bin/export-sql.php).
--- Load order: 1) schema.sql  2) seed.sql   (or: composer db:migrate && composer seed)
+-- Futbol Menajerlik: veritabanı şemasının tamamı (database/migrations dosyalarından bin/export-sql.php ile üretildi).
+-- Yükleme sırası: 1) schema.sql  2) seed.sql   (veya: composer db:migrate && composer seed)
 
 CREATE DATABASE IF NOT EXISTS `football_manager` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `football_manager`;
@@ -143,7 +143,7 @@ CREATE TABLE transfers (
     CONSTRAINT ck_transfers_fee CHECK (fee >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Migrations already applied by this file (so bin/migrate.php will not run them again).
+-- Bu dosyanın uyguladığı migration'lar (bin/migrate.php bunları tekrar çalıştırmaz).
 CREATE TABLE schema_migrations (
     version    VARCHAR(100) NOT NULL PRIMARY KEY,
     applied_at DATETIME NOT NULL

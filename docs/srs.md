@@ -3,27 +3,38 @@
 
 | Alan | Değer |
 |---|---|
-| Belge sürümü | 1.0 (Aşama 2 – JSON ile veri saklama) |
-| Tarih | 09.12.2026 |
+| Belge sürümü | 2.0 (Aşama 3 – MySQL veritabanı) |
+| Tarih | 15.12.2026 |
 | Ders | PHP Programlama |
 | Öğretim üyesi | Mustafa Nuri Ural |
 | Proje | #3 Futbol Menajerlik Oyunu (zorluk 4 / 5) |
 | Grup üyeleri | Abdulaziz Wakah (2207231586) · Abdirisak Abdulle (2207231516) |
 | Uyulan standart | IEEE 830 / ISO/IEC/IEEE 29148 yapısından uyarlanmıştır |
 
-> Bu belge, İngilizce [SRS.md](SRS.md) belgesinin Türkçe karşılığıdır. İki belge aynı gereksinimleri içerir.
+---
+
+> Bu belge projenin ana gereksinim belgesidir. Aşama 2'de teslim edilen İngilizce sürüm (1.0) [en/SRS.md](en/SRS.md) dosyasında ek olarak durmaktadır; Aşama 3 eklemeleri (FR-26 – FR-30, MySQL) yalnızca bu Türkçe belgededir.
+>
+> İlgili belgeler: [tasarim.md](tasarim.md) (mimari ve diyagramlar), [izlenebilirlik.md](izlenebilirlik.md), [test-raporu.md](test-raporu.md), [guvenlik.md](guvenlik.md), [surec-raporu.md](surec-raporu.md), [ai-gunlugu.md](ai-gunlugu.md).
+
+### Sürüm geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| 1.0 | 09.12.2026 | Aşama 2: gereksinimler FR-01 – FR-25, JSON ile veri saklama. |
+| 2.0 | 15.12.2026 | Aşama 3: veriler MySQL'de; FR-26 – FR-30 eklendi; NFR-03, NFR-04, NFR-07, NFR-11 güncellendi; ER diyagramı şemaya göre yenilendi. |
 
 ---
 
 ## 1. Giriş
 
 ### 1.1 Amaç
-Bu belge, tarayıcı üzerinden oynanan bir futbol menajerlik oyununun gereksinimlerini tanımlar. Tasarım, geliştirme, test ve değerlendirme için başvuru kaynağıdır. Her gereksinimin bir numarası (`FR-xx`, `NFR-xx`) vardır ve bu numaralar [traceability.md](traceability.md) dosyasında testlere bağlanmıştır.
+Bu belge, tarayıcı üzerinden oynanan bir futbol menajerlik oyununun gereksinimlerini tanımlar. Tasarım, geliştirme, test ve değerlendirme için başvuru kaynağıdır. Her gereksinimin bir numarası (`FR-xx`, `NFR-xx`) vardır ve bu numaralar [izlenebilirlik.md](izlenebilirlik.md) dosyasında testlere bağlanmıştır.
 
 ### 1.2 Kapsam
 Her menajer ligde bir kulübü yönetir: kadroyu düzenler, diziliş seçer ve bütçesiyle transfer pazarında oyuncu alıp satar. Yönetici (admin) çift devreli bir lig fikstürü oluşturur ve ligi hafta hafta oynatır. Maçlar, oyuncu güçlerine göre sunucuda, **tohumlanabilir** (seed) bir rastgele sayı üreteciyle simüle edilir; aynı tohum her zaman aynı sonucu verir. Puan tablosu puan, averaj ve atılan gole göre sıralanır.
 
-**Aşama 2 (bu teslim)** tüm verileri repository arayüzlerinin arkasında JSON dosyalarında tutar. **Aşama 3**'te yalnızca repository uygulamaları PDO + MySQL ile değiştirilecek; servisler, controller'lar ve testler aynı kalacaktır.
+**Aşama 2** tüm verileri repository arayüzlerinin arkasında JSON dosyalarında tutuyordu. **Aşama 3 (bu teslim)** verileri MySQL/MariaDB'de tutar: yalnızca repository uygulamaları PDO ile yeniden yazıldı; servisler, controller'lar ve testler değişmedi. JSON uygulaması `.env` içinde `STORAGE=json` ile hâlâ seçilebilir; aynı test paketi iki depolamada da çalışır.
 
 **Kapsam dışı** (proje kartından): maç animasyonu, oyuncu gelişimi, sakatlık ve altyapı. Ayrıca kapsam dışı: gerçek para, e-posta, sohbet.
 
@@ -60,8 +71,8 @@ flowchart LR
     C --> S[Servis]
     C --> V["Görünüm<br>şablonlar, çıktı kaçışı"]
     S --> RI[[Repository arayüzü]]
-    RI --> J[("Json*Repository<br>Aşama 2")]
-    RI -.-> P[("Pdo*Repository<br>Aşama 3")]
+    RI --> P[("Pdo*Repository<br>MySQL – Aşama 3")]
+    RI -.-> J[("Json*Repository<br>JSON – Aşama 2")]
 ```
 
 ### 2.2 Kullanıcı sınıfları
@@ -73,9 +84,10 @@ flowchart LR
 | Yönetici (admin) | Sezonu (bir tohumla) oluşturur, sonraki haftayı veya tüm sezonu oynatır, sezonu sıfırlar. |
 
 ### 2.3 Çalışma ortamı
-- `json`, `session`, `mbstring` eklentileriyle PHP ≥ 8.2; Composer 2.
+- `pdo_mysql`, `json`, `session`, `mbstring` eklentileriyle PHP ≥ 8.2; Composer 2.
+- MySQL ≥ 8.0.16 veya MariaDB ≥ 10.4 (CHECK kısıtları için), InnoDB, utf8mb4.
 - Güncel herhangi bir tarayıcı; 375 px genişlikte kullanılabilir.
-- Aşama 2: yazılabilir `data/` klasörü. Aşama 3: MySQL/MariaDB.
+- Aşama 3: MySQL/MariaDB veritabanı (varsayılan). Aşama 2 modu (`STORAGE=json`) için yazılabilir `data/` klasörü.
 
 ### 2.4 Kısıtlar
 - PHP framework'ü (Laravel, Symfony…) kullanılmaz. Composer geliştirme araçları (PHPUnit, PHPStan) serbesttir.
@@ -146,6 +158,16 @@ flowchart LR
 | FR-24 | Bir JSON uç noktası pazar arama sonuçlarını döndürür; pazar sayfası kullanıcı yazarken güncellenir. | Zorunlu |
 | FR-25 | Doğrulamadan geçemeyen formlar anlaşılır mesajlar gösterir ve kullanıcının girdiği değerleri korur. | Zorunlu |
 
+### 3.7 Aşama 3 eklemeleri
+
+| No | Gereksinim | Öncelik |
+|---|---|---|
+| FR-26 | Admin oyuncu ekleyebilir, düzenleyebilir ve silebilir (`/admin/players`). Ad 2–50 karakter, yaş 16–40, güç 40–99, mevki GK/DEF/MID/FWD, kulüp mevcut olmalı veya boş (serbest) bırakılmalıdır; piyasa değeri güç ve yaştan hesaplanır. Kadro sınırları (14–25) burada da geçerlidir. Gol veya transfer geçmişi olan oyuncu silinmez (geçmiş kayıtlar korunur). | Olmalı |
+| FR-27 | Puan tablosunda her kulübün son 5 maçı (G/B/M) "Form" sütununda gösterilir; otomatik yenilemede de güncellenir. | Olmalı |
+| FR-28 | Kulüp sayfasında sezon istatistikleri gösterilir: iç saha ve deplasman G/B/M ve gol sayıları, maç başına gol, gol yenmeyen maç sayısı, en farklı galibiyet ve kulübün golcüsü. | Olmalı |
+| FR-29 | Her oyuncunun bir sayfası vardır (`/players/{id}`): bilgiler, bu sezondaki golleri ve transfer geçmişi. Bilinmeyen numara 404 verir. Oyuncu adları kadro, pazar, gol krallığı, maç ve transfer listelerinden bu sayfaya bağlanır. | Olmalı |
+| FR-30 | Transfer pazarı güç, fiyat (artan/azalan) ve yaşa göre sıralanabilir. Sıralama değeri beyaz listeden (enum) seçilir; bilinmeyen değer varsayılana döner ve hata mesajı gösterilir. | Olabilir |
+
 ---
 
 ## 4. Fonksiyonel Olmayan Gereksinimler
@@ -154,15 +176,15 @@ flowchart LR
 |---|---|---|
 | NFR-01 | Mimari | PHP 8.2+, Composer ile PSR-4 otomatik yükleme, namespace, PSR-12. Katmanlar: router, controller, servis, repository, görünüm. İş mantığı yalnızca servislerde. |
 | NFR-02 | Tasarım | Gerekçelendirilmiş en az iki tasarım deseni (bkz. §6). |
-| NFR-03 | Veri erişimi | Repository arayüzleri. Aşama 2: JSON uygulaması; Aşama 3: servislerde ve testlerde değişiklik gerektirmeyen PDO + MySQL uygulaması. |
-| NFR-04 | Eşzamanlılık | Çok adımlı yazma işlemleri (transfer, hafta oynatma) bir transaction içinde çalışır. Aşama 2: dosya üzerinde özel kilit + birlikte kaydedilen, hata olursa atılan tamponlu yazmalar. Aşama 3: veritabanı transaction'ı + `SELECT … FOR UPDATE`. |
+| NFR-03 | Veri erişimi | Repository arayüzleri. Aşama 3: PDO + MySQL uygulaması (prepared statement, `ATTR_EMULATE_PREPARES = false`); şema `database/migrations/` içinde sıralı migration dosyalarıyla kurulur; servislerde ve testlerde değişiklik gerekmez. Raporlar SQL'de JOIN + GROUP BY ile hesaplanır. |
+| NFR-04 | Eşzamanlılık | Çok adımlı yazma işlemleri (transfer, hafta oynatma, oyuncu yönetimi) bir transaction içinde çalışır. Aşama 3: InnoDB transaction'ı (READ COMMITTED) + değiştirilecek satırlarda `SELECT … FOR UPDATE`; deadlock (1213) veya kilit zaman aşımında (1205) işlem en fazla 3 kez yeniden denenir. Veritabanı kısıtları son savunma hattıdır: `results.fixture_id` birincil anahtar (bir maç iki kez sonuç alamaz), benzersiz e-posta, CHECK (bütçe ≥ 0). Aşama 2 (JSON): dosya üzerinde özel kilit + tamponlu yazma. |
 | NFR-05 | Güvenlik | Şifre özeti (`password_hash`), her değerde çıktı kaçışı (`htmlspecialchars`), her POST'ta CSRF token, girişte `session_regenerate_id`, HttpOnly + SameSite oturum çerezi, her işlemde rol kontrolü, her durum değişikliği için POST. |
 | NFR-06 | Belirlenebilirlik | Her rastgele adım (fikstür sırası, simülasyon, örnek veri) dışarıdan verilen, tohumlanabilir bir üreteç kullanır; global rastgele durum yoktur. |
-| NFR-07 | Test | Çekirdek problem (fikstür, simülasyon, tablo) için en az 10 PHPUnit testi, ayrıca transfer ve veri saklama testleri. Gereksinim–test izlenebilirlik tablosu. |
+| NFR-07 | Test | Çekirdek problem (fikstür, simülasyon, tablo) için en az 10 PHPUnit testi, ayrıca transfer, rapor, güvenlik ve veri saklama testleri. Aynı paket JSON ve MySQL üzerinde çalışır. Eşzamanlılık testleri gerçek paralel süreçlerle yapılır. Gereksinim–test izlenebilirlik tablosu ve test raporu. |
 | NFR-08 | Kod kalitesi | PHPStan hatasız geçer; anlaşılır hata mesajları; PHP uyarısı yok. |
 | NFR-09 | Kullanılabilirlik | 375 px genişlikte yatay kaydırma olmadan kullanılabilen responsive tasarım. |
 | NFR-10 | Performans | 10 kulüp için sezon oluşturmak ve tüm haftaları oynatmak 2 saniyeden kısa sürer. |
-| NFR-11 | Süreç | Anlamlı commit geçmişi olan GitHub deposu, gereksinim numaralarına bağlı GitHub Projects backlog'u, `docs/ai-gunlugu.md`, kurulum talimatlı README. |
+| NFR-11 | Süreç | Anlamlı commit geçmişi ve pull request'leri olan GitHub deposu, gereksinim numaralarına bağlı backlog, `docs/ai-gunlugu.md`, `docs/surec-raporu.md`, kurulum talimatlı Türkçe README. |
 
 ---
 
@@ -186,6 +208,8 @@ flowchart LR
         UC9(Sezon oluştur)
         UC10(Hafta / sezon oynat)
         UC11(Sezonu sıfırla)
+        UC12(Oyuncu ekle / düzenle / sil)
+        UC13(Kulüp ve oyuncu istatistiklerini gör)
     end
     V --- UC1
     V --- UC2
@@ -200,6 +224,9 @@ flowchart LR
     UC9 --- A
     UC10 --- A
     UC11 --- A
+    UC12 --- A
+    V --- UC13
+    M --- UC13
 ```
 Menajer de kayıtlı bir kullanıcı olduğundan ziyaretçinin yapabildiği her şeyi yapabilir.
 
@@ -212,6 +239,12 @@ Menajer de kayıtlı bir kullanıcı olduğundan ziyaretçinin yapabildiği her 
 - **Aktör:** Admin. **Ön koşul:** sezon oluşturulmuş, oynanmamış hafta var.
 - **Ana akış:** 1) Admin *Sonraki haftayı oynat*'a tıklar. 2) Sistem veriyi kilitler, oynanmamış maçı olan ilk haftayı bulur. 3) Her maç için: iki ilk 11'i oluşturur, maç tohumunu türetir, simüle eder, sonucu kaydeder ve maçı oynandı olarak işaretler. 4) İşlemi tamamlar; sonuçları gösterir.
 - **Alternatif akış:** 2a) Tüm haftalar oynanmış → "Sezon bitti".
+- **Eşzamanlılık:** iki admin aynı anda tıklarsa ikinci istek sezon satırının kilidini bekler; kilit açıldığında ilk hafta artık oynanmış olduğundan ikinci istek bir sonraki haftayı oynatır. Hiçbir maç iki kez oynanmaz.
+
+### UC12 – Oyuncu yönetimi (Aşama 3)
+- **Aktör:** Admin. **Ön koşul:** admin olarak giriş yapılmış.
+- **Ana akış:** 1) Admin *Yönetim → Oyuncu yönetimi* sayfasını açar, isterse kulübe göre süzer. 2) *Yeni oyuncu* veya *Düzenle* ile formu doldurur. 3) Sistem FR-26 kurallarını kontrol eder, piyasa değerini hesaplar ve kaydeder. 4) Listeye dönülür, başarı mesajı gösterilir.
+- **Alternatif akışlar:** 3a) Geçersiz alan → alanın altında hata mesajı, girilen değerler korunur. 3b) Hedef kulübün kadrosu dolu (25) → hata. 3c) Silinecek oyuncunun maç veya transfer geçmişi var ya da kulübü 14 oyuncuya düşecek → silme reddedilir, hiçbir veri değişmez.
 
 ### Kullanıcı hikâyeleri (backlog)
 
@@ -223,10 +256,16 @@ Menajer de kayıtlı bir kullanıcı olduğundan ziyaretçinin yapabildiği her 
 | Menajer olarak para kazanmak için oyuncu satmak istiyorum. | FR-19, FR-20 |
 | Admin olarak her takımın her takımla iç ve dış sahada oynadığı adil bir fikstür oluşturmak istiyorum. | FR-08 |
 | Admin olarak sonuçların tekrar üretilip kontrol edilebilmesi için aynı tohumun aynı sezonu vermesini istiyorum. | FR-12 |
+| Admin olarak ligi dengelemek için oyuncu ekleyip düzenlemek istiyorum. | FR-26 |
+| Ziyaretçi olarak kulüplerin gidişatını görmek için son maç formunu görmek istiyorum. | FR-27 |
+| Menajer olarak rakibimi tanımak için kulüp ve oyuncu istatistiklerini görmek istiyorum. | FR-28, FR-29 |
+| Menajer olarak bütçeme göre oyuncu bulmak için pazarı fiyata göre sıralamak istiyorum. | FR-30 |
 
 ---
 
 ## 6. Tasarım
+
+> Ayrıntılı tasarım (sıralı diyagramlar, kilit stratejisi, tüm sınıflar) [tasarim.md](tasarim.md) dosyasındadır. Bu bölüm özetidir.
 
 ### 6.1 Katmanlar ve klasörler
 
@@ -235,19 +274,21 @@ public/        index.php (tek giriş noktası), css, js
 src/Core       Router, Request, Response, Session, Csrf, View, Container, istisnalar
 src/Controller Yalnızca HTTP: girdiyi doğrular, servisi çağırır, görünümü seçer
 src/Service    İş kuralları ve çekirdek algoritmalar
-src/Repository Arayüzler + Json/ uygulamaları (Aşama 3'te Pdo/ eklenecek)
+src/Repository Arayüzler + Pdo/ (MySQL, Aşama 3) + Json/ (Aşama 2) uygulamaları
 src/Model      Varlık ve değer nesneleri (Player, Team, Fixture, MatchResult, …)
 views/         Şablonlar (yalnızca gösterim)
-data/          JSON dosyaları (Aşama 2 verisi, bin/seed.php ile oluşturulur)
-tests/         PHPUnit testleri
-docs/          SRS, izlenebilirlik tablosu, yapay zekâ günlüğü
+database/      migrations/ (sıralı şema dosyaları), schema.sql, seed.sql
+bin/           migrate.php, seed.php, export-sql.php (komut satırı araçları)
+data/          JSON dosyaları (yalnızca STORAGE=json modunda)
+tests/         PHPUnit testleri (Unit, Integration, eşzamanlılık)
+docs/          SRS, tasarım, izlenebilirlik, test raporu, güvenlik, süreç raporu, YZ günlüğü
 ```
 
 ### 6.2 Tasarım desenleri
 
 | Desen | Nerede | Neden |
 |---|---|---|
-| **Repository** | `src/Repository/*Interface`, `Json*Repository` | Servisler JSON'a veya SQL'e değil, arayüzlere bağımlıdır. Aşama 2 → Aşama 3 geçişinde yalnızca repository sınıfları ve container bağlantıları değişir; testler çalışmaya devam eder. |
+| **Repository** | `src/Repository/*Interface`, `Pdo*Repository`, `Json*Repository` | Servisler JSON'a veya SQL'e değil, arayüzlere bağımlıdır. Aşama 2 → Aşama 3 geçişinde yalnızca repository sınıfları ve container bağlantıları değişti; 67 testin hiçbiri değiştirilmeden MySQL'de de geçti. |
 | **Strategy** | `FormationStrategyInterface` ve `Formation442`, `Formation433`, `Formation451`, `Formation532` | Her diziliş ilk 11 yerlerini ve güç çarpanlarını değiştirir. Yeni bir diziliş, `MatchSimulator`'a dokunmadan yeni bir sınıf olarak eklenir (açık/kapalı ilkesi). |
 | Front Controller | `public/index.php` + `Router` | Oturum, CSRF ve hata yönetimi için tek giriş noktası. |
 | Dependency Injection | `Container`, constructor injection | Testlerin sabit tohumlu üreteç ve geçici veri klasörü verebilmesini sağlar. |
@@ -309,7 +350,7 @@ classDiagram
     RandomGeneratorInterface <|.. SeededRandom
 ```
 
-**Veri saklama ve Repository deseni** (Aşama 3'te `Json*` sınıflarının yanına `Pdo*` sınıfları eklenecek)
+**Veri saklama ve Repository deseni** (Aşama 3: `Pdo*` sınıfları ve `Database` eklendi)
 
 ```mermaid
 classDiagram
@@ -337,6 +378,12 @@ classDiagram
       +findByManager(userId) Team
       +save(team) Team
     }
+    class Database {
+      +transactional(work) mixed
+      +lock() string
+      +all(sql, params) list
+      +run(sql, params) void
+    }
     class JsonStore {
       +read(collection) list
       +write(collection, rows) void
@@ -345,49 +392,129 @@ classDiagram
     TransferService --> TransactionManagerInterface
     TransferService --> PlayerRepositoryInterface
     TransferService --> TeamRepositoryInterface
+    TransactionManagerInterface <|.. Database
     TransactionManagerInterface <|.. JsonStore
+    PlayerRepositoryInterface <|.. PdoPlayerRepository
     PlayerRepositoryInterface <|.. JsonPlayerRepository
+    TeamRepositoryInterface <|.. PdoTeamRepository
     TeamRepositoryInterface <|.. JsonTeamRepository
+    PdoPlayerRepository --> Database
+    PdoTeamRepository --> Database
     JsonPlayerRepository --> JsonStore
     JsonTeamRepository --> JsonStore
 ```
 
-### 6.5 Veri modeli
-Aşama 2'deki her JSON dosyası, Aşama 3'te bir tabloya karşılık gelir (3NF).
+### 6.5 Veri modeli (Aşama 3 – MySQL şeması)
+Şema `database/migrations/001…007` dosyalarındadır (tek dosya hâli: `database/schema.sql`). Tüm tablolar InnoDB, `utf8mb4_unicode_ci`; 3. normal formdadır. Aşağıdaki ER diyagramı şemayla birebir aynıdır.
 
 ```mermaid
 erDiagram
-    users ||--o| teams : "yönetir"
-    teams ||--o{ players : "sahiptir"
-    teams ||--o{ fixtures : "ev / deplasman"
-    fixtures ||--o| results : "üretir"
-    results ||--o{ goal_events : "içerir"
-    players ||--o{ goal_events : atar
-    players ||--o{ transfers : "transfer edilir"
-    teams ||--o{ transfers : "nereden / nereye"
+    users ||--o| teams : "yönetir (manager_id)"
+    teams |o--o{ players : "sahiptir (team_id)"
+    teams ||--o{ fixtures : "ev sahibi (home_team_id)"
+    teams ||--o{ fixtures : "deplasman (away_team_id)"
+    fixtures ||--o| results : "sonuç (fixture_id)"
+    results ||--o{ goal_events : "içerir (fixture_id)"
+    players ||--o{ goal_events : "atar (player_id)"
+    teams ||--o{ goal_events : "takım (team_id)"
+    players ||--o{ transfers : "transfer edilir (player_id)"
+    teams |o--o{ transfers : "nereden / nereye"
+
+    users {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        enum role "admin | manager"
+        datetime created_at
+    }
+    teams {
+        int id PK
+        varchar name UK
+        varchar short_name
+        varchar city
+        bigint budget "CHECK >= 0"
+        varchar formation
+        int manager_id FK,UK "NULL = menajersiz"
+    }
+    players {
+        int id PK
+        int team_id FK "NULL = serbest"
+        varchar name
+        enum position "GK | DEF | MID | FWD"
+        tinyint age
+        tinyint rating
+        bigint value
+        tinyint is_listed
+        bigint asking_price "NULL olabilir"
+    }
+    seasons {
+        tinyint id PK "her zaman 1"
+        int seed
+        smallint total_weeks
+        datetime generated_at
+    }
+    fixtures {
+        int id PK
+        smallint week
+        int home_team_id FK
+        int away_team_id FK
+        tinyint played
+    }
+    results {
+        int fixture_id PK,FK
+        tinyint home_goals
+        tinyint away_goals
+        int seed
+        varchar home_formation
+        varchar away_formation
+        decimal home_gk_def_mid_att "4 sütun"
+        decimal away_gk_def_mid_att "4 sütun"
+        datetime played_at
+    }
+    goal_events {
+        int id PK
+        int fixture_id FK
+        tinyint minute "1-90"
+        int team_id FK
+        int player_id FK
+    }
+    transfers {
+        int id PK
+        int player_id FK
+        int from_team_id FK "NULL = serbest"
+        int to_team_id FK "NULL = serbest"
+        bigint fee
+        enum type "purchase | quick_sale"
+        datetime created_at
+    }
 ```
 
-| Tablo (dosya) | Sütunlar |
+| Tablo | Önemli kısıtlar ve indeksler |
 |---|---|
-| users | id, name, email (benzersiz), password_hash, role, created_at |
-| teams | id, name, short_name, city, budget, formation, manager_id (FK users, benzersiz, boş olabilir) |
-| players | id, team_id (FK, boşsa serbest oyuncu), name, position, age, rating, value, is_listed, asking_price |
-| season | seed, generated_at, total_weeks |
-| fixtures | id, week, home_team_id (FK), away_team_id (FK), played |
-| results | fixture_id (PK/FK), home_goals, away_goals, seed, home_formation, away_formation, home_strength, away_strength, played_at |
-| goal_events | id, fixture_id (FK), minute, team_id (FK), player_id (FK) — Aşama 2'de sonucun içinde saklanır |
-| transfers | id, player_id (FK), from_team_id, to_team_id, fee, type, created_at |
+| users | `UNIQUE(email)` – aynı e-postayla iki kayıt aynı anda gelse bile ikincisi reddedilir. |
+| teams | `UNIQUE(name)`, `UNIQUE(manager_id)` (bir menajer = bir kulüp), FK users `ON DELETE SET NULL`, `CHECK(budget >= 0)`. |
+| players | FK teams `ON DELETE SET NULL`, `CHECK` yaş/güç/değer/fiyat, pazar araması için `INDEX(is_listed, rating)`. |
+| seasons | Tek satır: `CHECK(id = 1)`. Hafta oynatırken kilitlenen satır budur. |
+| fixtures | `UNIQUE(home_team_id, away_team_id)` (her eşleşme bir kez), `CHECK(home <> away)`, `INDEX(week, id)`. |
+| results | Birincil anahtar `fixture_id`: bir maçın ikinci sonucu veritabanı düzeyinde imkânsızdır. Takım güçleri 8 ayrı `DECIMAL(5,2)` sütunda (`home_gk … away_att`). |
+| goal_events | FK results `ON DELETE CASCADE`, FK players, FK teams, `CHECK(minute BETWEEN 1 AND 90)`. |
+| transfers | FK players; from/to FK teams `ON DELETE SET NULL` (NULL = serbest oyuncu havuzu); `CHECK(fee >= 0)`. |
+| schema_migrations | Uygulanan migration dosyalarının listesi (`bin/migrate.php` tarafından tutulur). |
 
-Aşama 3 için planlanan rapor sorgusu (JOIN + GROUP BY), gol krallığı:
+Rapor sorgusu (JOIN + GROUP BY), gol krallığı (`PdoReportRepository::topScorers`):
 ```sql
-SELECT p.name, t.name AS team, COUNT(*) AS goals
-FROM goal_events g
-JOIN players p ON p.id = g.player_id
-JOIN teams t   ON t.id = g.team_id
-GROUP BY p.id, p.name, t.name
-ORDER BY goals DESC, p.name
+SELECT p.id AS player_id, p.name, t.name AS team, s.goals
+FROM (SELECT player_id, COUNT(*) AS goals, MAX(fixture_id) AS last_fixture
+      FROM goal_events GROUP BY player_id) s
+JOIN players p ON p.id = s.player_id
+JOIN goal_events lg ON lg.player_id = s.player_id AND lg.fixture_id = s.last_fixture
+JOIN teams t ON t.id = lg.team_id
+GROUP BY p.id, p.name, t.name, s.goals
+ORDER BY s.goals DESC, p.name COLLATE utf8mb4_bin, p.id
 LIMIT 10;
 ```
+Golcünün kulübü, son golünü attığı takımdır; böylece sezon içinde transfer olan oyuncu doğru kulüpte gösterilir.
 
 ---
 
@@ -397,3 +524,5 @@ LIMIT 10;
 2. **Her takım diğer her takımla tam iki kez oynar**, bir kez iç sahada, bir kez deplasmanda (`FixtureGeneratorTest`).
 3. **Averaj eşitliği:** puanı eşit iki takım averaja, sonra atılan gole göre sıralanır (`StandingsCalculatorTest`).
 4. Bütçesi yetmeyen bir satın alma reddedilir ve hiçbir veri değişmez (`TransferServiceTest`).
+5. **Aynı oyuncuyu aynı anda iki kulüp satın almaya çalışır:** yalnızca biri alır, para bir kez el değiştirir (`ConcurrencyTest`, gerçek paralel PHP süreçleriyle).
+6. **Veriler MySQL'de:** `database/schema.sql` ve `database/seed.sql` phpMyAdmin'den içe aktarılınca uygulama aynı örnek veriyle açılır.

@@ -1,90 +1,180 @@
-# Football Manager (PHP term project #3)
+# Futbol Menajerlik (PHP Programlama – Proje #3)
 
-A browser-based football manager game in plain PHP 8.2+ (no framework).
-Managers run a club, choose a formation and trade players; the administrator generates
-a double round-robin season and simulates it week by week with a **seeded** match engine.
+Tarayıcıda oynanan, framework kullanılmadan düz PHP ile yazılmış bir futbol menajerlik oyunu.
+Menajerler bir kulüp yönetir, diziliş seçer ve oyuncu alıp satar. Yönetici (admin) çift devreli
+bir lig fikstürü oluşturur ve ligi **tohumlu** (seed) bir maç motoruyla hafta hafta oynatır:
+aynı tohum her zaman aynı sonuçları verir.
 
-**Stage 2:** data is stored in JSON files (`data/`). Stage 3 will add MySQL by
-replacing only the repository classes (`src/Repository/Json` → `src/Repository/Pdo`) and the
-wiring in `src/bootstrap.php`.
+**Aşama 3 (bu teslim):** veriler MySQL/MariaDB'de tutulur. Aşama 2'nin JSON sürümü de hâlâ
+seçilebilir (`.env` içinde `STORAGE=json`); aynı 96 test iki depolamada da geçer.
 
-Documents: [SRS (PDF)](docs/SRS.pdf) · [SRS – Türkçe (PDF)](docs/SRS.tr.pdf) · [SRS source](docs/SRS.md) · [Traceability table](docs/traceability.md) · [AI log](docs/ai-gunlugu.md) · [Team contributions](docs/katki.md)
-
-## Team
-
-| Name | Student number |
+| Grup üyesi | Öğrenci no |
 |---|---|
 | Abdulaziz Wakah | 2207231586 |
 | Abdirisak Abdulle | 2207231516 |
 
-## Requirements
+## Belgeler
 
-- PHP 8.2 or newer with `json`, `mbstring`, `session`
-- Composer 2
+| Belge | İçerik |
+|---|---|
+| [docs/srs.md](docs/srs.md) · [PDF](docs/srs.pdf) | Yazılım gereksinim belirtimi (SRS 2.0), ER diyagramı |
+| [docs/tasarim.md](docs/tasarim.md) | Mimari, tasarım desenleri, sınıf diyagramları, kilit stratejisi, JSON → MySQL geçişi |
+| [docs/izlenebilirlik.md](docs/izlenebilirlik.md) | Gereksinim – test tablosu |
+| [docs/test-raporu.md](docs/test-raporu.md) | Test senaryoları, beklenen/gerçekleşen, eşzamanlılık testleri, bilinen eksikler |
+| [docs/guvenlik.md](docs/guvenlik.md) | Güvenlik kontrol listesi |
+| [docs/surec-raporu.md](docs/surec-raporu.md) | Süreç raporu, kararlar, sorunlar, üyelerin katkıları |
+| [docs/ai-gunlugu.md](docs/ai-gunlugu.md) | Yapay zekâ kullanım günlüğü |
+| [docs/katki.md](docs/katki.md) | Grup içi katkı belgesi |
+| [docs/en/SRS.md](docs/en/SRS.md) | Aşama 2'de teslim edilen İngilizce SRS (1.0), ek olarak |
 
-## Setup
+## Gereksinimler (sürümler)
+
+| Yazılım | Sürüm | Not |
+|---|---|---|
+| PHP | 8.2 veya üstü (8.6 ile denendi) | Eklentiler: `pdo_mysql`, `mbstring`, `json`, `session` |
+| Composer | 2.x (2.11 ile denendi) | |
+| MySQL / MariaDB | MySQL 8.0.16+ veya MariaDB 10.4+ (MySQL 9.6 ile denendi) | CHECK kısıtları için bu sürümler gerekir |
+| Tarayıcı | Güncel herhangi bir tarayıcı | 375 px genişlikte de kullanılabilir |
+
+XAMPP, WAMP veya Laragon bu yazılımların hepsini birlikte kurar.
+
+## Kurulum
+
+### 1. Bağımlılıklar
 
 ```bash
 composer install
-composer seed          # creates data/*.json: 10 clubs, 184 players, 2 users
-composer serve         # http://localhost:8000
 ```
 
-With WAMP/XAMPP/Laragon, point the virtual host's document root to the `public/` folder
-(only `public/` may be reachable from the browser) and make `data/` writable.
+### 2. Veritabanı ayarları
 
-### Demo accounts (local test data created by the seed script)
+`.env.example` dosyasını `.env` adıyla kopyalayın ve kendi bilgilerinizi yazın:
 
-| Role | E-mail | Password |
+```bash
+cp .env.example .env
+```
+
+```ini
+STORAGE=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=football_manager
+DB_TEST_NAME=football_manager_test
+DB_USER=root
+DB_PASS=
+```
+
+`.env` Git'e eklenmez; depoda gerçek şifre yoktur. Ortam değişkenleri `.env` içindeki değerlerin önüne geçer.
+
+> macOS/Homebrew'da `localhost` bazen bulunmayan bir Unix soketine gider; bu durumda `DB_HOST=127.0.0.1` yazın (TCP).
+
+### 3. Şemayı ve örnek veriyi yükleme
+
+**Yol A – komut satırı (önerilen).** Veritabanını, tabloları ve örnek veriyi oluşturur:
+
+```bash
+composer db:migrate
+```
+
+```bash
+composer seed
+```
+
+- `composer db:migrate` veritabanı yoksa oluşturur ve `database/migrations/` içindeki dosyaları **ad sırasıyla** (001 → 007) uygular. Uygulanan dosyalar `schema_migrations` tablosuna yazılır; komutu tekrar çalıştırmak güvenlidir.
+- `composer seed` tabloları boşaltıp örnek veriyi yükler: 3 hesap, 10 kulüp, 184 oyuncu, 18 haftalık sezon (ilk 6 haftası oynanmış) ve 3 transfer. Boş sezonla başlamak için: `php bin/seed.php 2026 --empty-season`.
+- Her şeyi silip baştan kurmak için: `composer db:fresh` ve ardından `composer seed`.
+
+**Yol B – phpMyAdmin.** *İçe Aktar (Import)* sekmesinden sırayla:
+
+1. `database/schema.sql` – `football_manager` veritabanını ve 8 tabloyu oluşturur.
+2. `database/seed.sql` – örnek veriyi yükler.
+
+Bu iki dosya, Yol A ile aynı veriyi verir (`composer db:export` ile üretilir). Farklı bir veritabanı adı kullanacaksanız dosyaların başındaki `CREATE DATABASE` / `USE` satırlarını ve `.env` içindeki `DB_NAME` değerini birlikte değiştirin.
+
+> mysql komut satırı istemcisinde Türkçe karakterler `?` görünürse istemciyi `--default-character-set=utf8mb4` ile açın; veride sorun yoktur.
+
+### 4. Uygulamayı başlatma
+
+```bash
+composer serve
+```
+
+Tarayıcıda http://localhost:8000 adresini açın.
+
+Apache (XAMPP/WAMP/Laragon) kullanıyorsanız sanal sunucunun belge kökünü (DocumentRoot) **`public/`** klasörüne yönlendirin. Tarayıcıdan yalnızca `public/` erişilebilir olmalıdır.
+
+### Test hesapları
+
+`composer seed` (veya `seed.sql`) ile oluşturulan yerel **test** hesaplarıdır:
+
+| Rol | E-posta | Şifre |
 |---|---|---|
-| Admin | admin@example.test | admin12345 |
-| Manager (Anatolian Eagles) | manager@example.test | manager12345 |
+| Yönetici (admin) | admin@example.test | admin12345 |
+| Menajer (Anatolian Eagles kulübü) | manager@example.test | manager12345 |
+| Menajer (kulübü yok) | manager2@example.test | manager12345 |
 
-Or register a new manager and claim any club without a manager.
+Yeni bir menajer olarak kayıt olup menajeri olmayan bir kulübü de seçebilirsiniz.
 
-## Quick demo
+## Kısa tanıtım
 
-1. Log in as **admin** → *Season control* → generate the season with seed `42` → *Play week 1*.
-2. Log in as **manager** → *My club*: change the formation, list or quick-sell a player.
-3. *Market*: type a name (the results update live through AJAX), filter by position and price, buy a player.
-4. Admin → *Play all remaining*; see *Table*, *Fixtures*, a match page and *Stats*.
-5. Reset and generate with seed `42` again, then play all: the final table is identical.
+1. **admin** ile giriş → *Yönetim*: sezon 6. haftada; *7. haftayı oynat*.
+2. *Puan tablosu*: Form sütunu (son 5 maç) ve tablo 10 saniyede bir kendiliğinden yenilenir.
+3. *Yönetim → Oyuncu yönetimi*: oyuncu ekle, düzenle, sil (kurallar: SRS FR-26).
+4. **manager** ile giriş → *Kulübüm*: diziliş değiştir, oyuncu listeye koy veya hızlı sat; sayfanın altında sezon istatistikleri.
+5. *Transfer*: ad yazınca sonuçlar canlı güncellenir; mevki, fiyat ve sıralama seçilebilir; oyuncu satın al.
+6. Bir oyuncu adına tıkla: oyuncu sayfası (goller, transfer geçmişi).
+7. admin: *Kalan tüm haftaları oynat*, sonra *Sezonu sıfırla* ve aynı tohumla (42) tekrar oluşturup oynat: son tablo birebir aynıdır.
 
-## Quality
-
-```bash
-composer test          # PHPUnit: 67 tests
-composer analyse       # PHPStan level 8
-```
-
-## Structure
-
-```
-public/            index.php (front controller, routes), css/, js/
-src/Core/          Router, Request, Response, Session, Csrf, View, Container
-src/Controller/    HTTP layer only
-src/Service/       Business rules: FixtureGenerator, MatchSimulator, StandingsCalculator,
-                   LeagueService, TransferService, AuthService, TeamService, ReportService
-src/Service/Formation/  Strategy pattern: 4-4-2, 4-3-3, 4-5-1, 5-3-2
-src/Repository/    Interfaces + Json/ implementations, JsonStore (file lock + transaction)
-src/Model/         Entities and value objects
-views/             Templates (display only, every value escaped with e())
-data/              JSON data (git-ignored, created by the seed script)
-tests/             Unit/ and Integration/ PHPUnit tests
-docs/              SRS, traceability table, AI log
-```
-
-## SRS as PDF
-
-`docs/SRS.pdf` and the Turkish `docs/SRS.tr.pdf` are generated from `docs/SRS.md` and `docs/SRS.tr.md`. After editing the Markdown, rebuild it
-(needs Node.js and Google Chrome):
+## Testler ve kod kalitesi
 
 ```bash
-sh tools/srs-pdf/build.sh
+composer test:all
 ```
 
-## Security
+| Komut | Ne yapar |
+|---|---|
+| `composer test` | 96 testi JSON depolamada çalıştırır (veritabanı gerekmez) |
+| `composer test:mysql` | Test veritabanını (`DB_TEST_NAME`) kurar, 96 testi MySQL'de çalıştırır |
+| `composer test:all` | İkisini de çalıştırır |
+| `composer analyse` | PHPStan seviye 8 |
 
-Password hashing (`password_hash`), output escaping (`htmlspecialchars` through `e()`),
-CSRF token on every POST, `session_regenerate_id` at login, HttpOnly/SameSite cookie,
-role and ownership checks on every action, PRG (redirect after POST).
+Eşzamanlılık testleri (`tests/Integration/ConcurrencyTest.php`) iki ayrı PHP süreci başlatır; bu yüzden `php` komutunun PATH'te olması gerekir. Test veritabanı her testten önce boşaltılır; geliştirme veritabanınız etkilenmez.
+
+## Veritabanı olmadan (Aşama 2 modu)
+
+`.env` içinde `STORAGE=json` yazıp `composer seed` çalıştırın; veriler `data/*.json` dosyalarına yazılır (`data/` yazılabilir olmalıdır).
+
+## Komutların listesi
+
+| Komut | Açıklama |
+|---|---|
+| `composer db:migrate` | Veritabanını oluşturur, yeni migration'ları uygular |
+| `composer db:fresh` | Tüm tabloları silip migration'ları baştan uygular |
+| `composer seed` | Örnek veriyi yükler (`STORAGE`'a göre MySQL veya JSON) |
+| `composer db:export` | Geçerli veritabanından `database/schema.sql` ve `seed.sql` üretir |
+| `composer serve` | Yerleşik PHP sunucusu, http://localhost:8000 |
+| `sh tools/srs-pdf/build.sh` | `docs/srs.pdf` ve `docs/en/SRS.pdf` dosyalarını yeniden üretir (Node.js + Google Chrome gerekir) |
+
+## Klasör yapısı
+
+```
+public/            index.php (tek giriş noktası, rotalar), css/, js/
+src/Core/          Router, Request, Response, Session, Csrf, View, Container, Config
+src/Controller/    Yalnızca HTTP katmanı
+src/Service/       İş kuralları: FixtureGenerator, MatchSimulator, StandingsCalculator, LeagueService,
+                   TransferService, PlayerAdminService, ClubStatsService, ReportService, AuthService …
+src/Service/Formation/  Strategy deseni: 4-4-2, 4-3-3, 4-5-1, 5-3-2
+src/Repository/    Arayüzler + Pdo/ (MySQL) ve Json/ (JSON) uygulamaları
+src/Model/         Varlıklar, değer nesneleri, enum'lar
+views/             Şablonlar (her değer e() ile kaçışlanır)
+database/          migrations/ (001–007), schema.sql, seed.sql
+bin/               migrate.php, seed.php, export-sql.php
+tests/             Unit/, Integration/ (eşzamanlılık dâhil), Support/
+docs/              Belgeler (yukarıdaki tablo)
+```
+
+## Güvenlik (özet)
+
+Prepared statement (SQL enjeksiyonu), `e()` ile çıktı kaçışı (XSS), her POST'ta CSRF token,
+`password_hash`, girişte oturum kimliği yenileme, HttpOnly/SameSite çerez, her işlemde rol ve
+sahiplik kontrolü, transaction + satır kilidi (çift satış ve eksi bütçe yok). Ayrıntılar: [docs/guvenlik.md](docs/guvenlik.md).
