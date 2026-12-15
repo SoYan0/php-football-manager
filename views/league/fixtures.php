@@ -8,17 +8,17 @@
  * @var array<int, string> $teamNames
  */
 ?>
-<h1>Fixtures</h1>
+<h1>Fikstür</h1>
 <?php if ($season === null): ?>
-    <p class="alert alert-info">No fixtures yet. The administrator has to generate the season.</p>
+    <p class="alert alert-info">Henüz fikstür yok. Sezonu yönetici oluşturmalıdır.</p>
 <?php else: ?>
-    <nav class="week-nav" aria-label="Weeks">
+    <nav class="week-nav" aria-label="Haftalar">
         <?php for ($w = 1; $w <= $weeks; $w++): ?>
             <a href="/fixtures?week=<?= e($w) ?>" class="<?= $w === $week ? 'active' : '' ?> <?= $w === $nextWeek ? 'next' : '' ?>"><?= e($w) ?></a>
         <?php endfor; ?>
     </nav>
     <section class="card">
-        <h2>Week <?= e($week) ?> <?= $week > $weeks / 2 ? '<span class="muted">(second half)</span>' : '' ?></h2>
+        <h2><?= e($week) ?>. hafta <?= $week > $weeks / 2 ? '<span class="muted">(ikinci yarı)</span>' : '' ?></h2>
         <ul class="match-list">
             <?php foreach ($rows as ['fixture' => $fixture, 'result' => $result]): ?>
                 <?php require __DIR__ . '/../partials/match_row.php'; ?>

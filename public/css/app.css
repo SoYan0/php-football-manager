@@ -154,3 +154,10 @@ form.inline .btn { margin-top: 0; }
 .stat span { display: block; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
 .pager { display: flex; gap: 1rem; justify-content: center; align-items: center; margin: 1rem 0; }
 .footer { color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
+
+/* Form column: last 5 results (FR-27) */
+.form-cell { white-space: nowrap; }
+.form { display: inline-block; width: 1.3rem; line-height: 1.3rem; margin-right: 2px; border-radius: 4px; font-size: .7rem; font-weight: 700; color: #fff; text-align: center; }
+.form-W { background: #1e8e3e; }
+.form-D { background: #8a94a6; }
+.form-L { background: #d93025; }

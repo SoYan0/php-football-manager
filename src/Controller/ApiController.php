@@ -57,7 +57,8 @@ final class ApiController extends Controller
                 'rating' => $player->rating,
                 'price' => $player->price(),
                 'price_label' => money($player->price()),
-                'club' => $player->teamId === null ? 'Free agent' : ($names[$player->teamId] ?? '?'),
+                'url' => '/players/' . $player->id,
+                'club' => $player->teamId === null ? 'Serbest' : ($names[$player->teamId] ?? '?'),
                 'affordable' => $myTeam !== null && $myTeam->budget >= $player->price(),
             ];
         }

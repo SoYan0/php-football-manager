@@ -73,7 +73,7 @@ final class LeagueServiceTest extends TestCase
         self::assertCount(90, $this->container->get(ResultRepositoryInterface::class)->all());
 
         $this->expectException(DomainException::class);
-        $this->expectExceptionMessage('finished');
+        $this->expectExceptionMessage('Sezon bitti');
         $league->playNextWeek();
     }
 
@@ -102,7 +102,7 @@ final class LeagueServiceTest extends TestCase
     public function testPlayingWithoutASeasonGivesAClearError(): void
     {
         $this->expectException(DomainException::class);
-        $this->expectExceptionMessage('No season yet');
+        $this->expectExceptionMessage('Henüz sezon yok');
         $this->league()->playNextWeek();
     }
 

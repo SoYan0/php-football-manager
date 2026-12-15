@@ -28,14 +28,14 @@ try {
     $db = Database::connect($config, $name);
     if (in_array('--fresh', $args, true)) {
         $migrator->dropAllTables($db);
-        echo "All tables in '$name' dropped.\n";
+        echo "'$name' veritabanındaki tüm tablolar silindi.\n";
     }
     $applied = $migrator->migrate($db);
 } catch (Throwable $e) {
-    fwrite(STDERR, 'Migration failed: ' . $e->getMessage() . "\n");
+    fwrite(STDERR, 'Migration başarısız: ' . $e->getMessage() . "\n");
     exit(1);
 }
 
 echo $applied === []
-    ? "Database '$name' is already up to date.\n"
-    : "Database '$name': applied " . implode(', ', $applied) . ".\n";
+    ? "'$name' veritabanı zaten güncel.\n"
+    : "'$name' veritabanına uygulandı: " . implode(', ', $applied) . ".\n";

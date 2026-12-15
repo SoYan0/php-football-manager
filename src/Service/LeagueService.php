@@ -49,12 +49,12 @@ final class LeagueService
     public function generateSeason(int $seed): Season
     {
         if ($seed < 0 || $seed > 2_147_483_647) {
-            throw new DomainException('The seed must be between 0 and 2147483647.');
+            throw new DomainException('Tohum 0 ile 2147483647 arasında olmalıdır.');
         }
 
         return $this->tx->transactional(function () use ($seed): Season {
             if ($this->playedCount() > 0) {
-                throw new DomainException('Matches have already been played. Reset the season first.');
+                throw new DomainException('Maçlar zaten oynandı. Önce sezonu sıfırlayın.');
             }
             $teamIds = array_map(static fn ($t): int => $t->id, $this->teams->all());
             sort($teamIds);
@@ -86,7 +86,7 @@ final class LeagueService
             $season = $this->requireSeason();
             $week = $this->nextWeek();
             if ($week === null) {
-                throw new DomainException('The season is finished. Reset it to start a new one.');
+                throw new DomainException('Sezon bitti. Yeni bir sezon için sıfırlayın.');
             }
             $played = [];
             foreach ($this->fixtures->findByWeek($week) as $fixture) {
@@ -110,7 +110,7 @@ final class LeagueService
                 $weeks++;
             }
             if ($weeks === 0) {
-                throw new DomainException('The season is finished. Reset it to start a new one.');
+                throw new DomainException('Sezon bitti. Yeni bir sezon için sıfırlayın.');
             }
 
             return $weeks;
@@ -176,9 +176,9 @@ final class LeagueService
     private function playFixture(Fixture $fixture, Season $season): MatchResult
     {
         $home = $this->teams->findById($fixture->homeTeamId)
-            ?? throw new DomainException('Home team of fixture ' . $fixture->id . ' not found.');
+            ?? throw new DomainException($fixture->id . ' numaralı maçın ev sahibi bulunamadı.');
         $away = $this->teams->findById($fixture->awayTeamId)
-            ?? throw new DomainException('Away team of fixture ' . $fixture->id . ' not found.');
+            ?? throw new DomainException($fixture->id . ' numaralı maçın deplasman takımı bulunamadı.');
 
         $seed = self::matchSeed($season->seed, $fixture->id);
         $outcome = $this->simulator->simulate(
@@ -211,7 +211,7 @@ final class LeagueService
     private function requireSeason(): Season
     {
         return $this->seasons->get()
-            ?? throw new DomainException('No season yet. The admin must generate the fixtures first.');
+            ?? throw new DomainException('Henüz sezon yok. Önce yönetici fikstürü oluşturmalıdır.');
     }
 
     private function playedCount(): int

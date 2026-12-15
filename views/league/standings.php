@@ -6,14 +6,14 @@
  * @var \App\Model\Team|null $currentTeam
  */
 ?>
-<h1>League table</h1>
+<h1>Puan tablosu</h1>
 <p class="muted">
     <?php if ($season === null): ?>
-        The season has not started.
+        Sezon henüz başlamadı.
     <?php else: ?>
-        After week <span id="standings-week"><?= e($currentWeek) ?></span> of <?= e($season->totalWeeks) ?>.
-        Updates automatically.
+        <?= e($season->totalWeeks) ?> haftanın <span id="standings-week"><?= e($currentWeek) ?></span>. haftasından sonra.
+        Tablo kendiliğinden güncellenir.
     <?php endif; ?>
 </p>
 <?php $live = true; $highlightTeamId = $currentTeam?->id; require __DIR__ . '/../partials/standings_table.php'; ?>
-<p class="muted small">Order: points, then goal difference (GD), then goals for (GF), then club name.</p>
+<p class="muted small">Sıralama: puan, sonra averaj (Av), sonra atılan gol (A), sonra kulüp adı. Form: son 5 maç (G galibiyet, B beraberlik, M mağlubiyet).</p>

@@ -15,7 +15,7 @@ final class Formation451 implements FormationStrategyInterface
 
     public function description(): string
     {
-        return 'Midfield control: midfield +8%, defence +2%, attack -8%.';
+        return 'Orta saha hâkimiyeti: orta saha +%8, defans +%2, hücum -%8.';
     }
 
     public function slots(): array

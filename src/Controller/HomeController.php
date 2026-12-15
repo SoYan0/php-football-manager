@@ -37,7 +37,7 @@ final class HomeController extends Controller
         }
 
         return $this->render('home', [
-            'title' => 'Home',
+            'title' => 'Ana sayfa',
             'season' => $league->season(),
             'currentWeek' => $currentWeek,
             'nextWeek' => $league->nextWeek(),

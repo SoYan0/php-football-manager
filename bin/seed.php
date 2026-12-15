@@ -37,7 +37,7 @@ $container = $build($dataDir, $config);
 try {
     if ($config->storage() === 'mysql') {
         $container->get(Database::class)->truncateAll();
-        $target = "MySQL database '" . $config->get('DB_NAME') . "'";
+        $target = "MySQL veritabanı '" . $config->get('DB_NAME') . "'";
     } else {
         foreach (glob($dataDir . '/*.json') ?: [] as $file) {
             unlink($file);
@@ -47,15 +47,15 @@ try {
     $container->get(Seeder::class)->run($seed);
     $story = in_array('--empty-season', $args, true) ? [] : $container->get(DemoScenario::class)->run();
 } catch (Throwable $e) {
-    fwrite(STDERR, 'Seeding failed: ' . $e->getMessage() . "\n");
+    fwrite(STDERR, 'Örnek veri yüklenemedi: ' . $e->getMessage() . "\n");
     exit(1);
 }
 
-echo "Demo data loaded into $target (seed $seed).\n";
+echo "Örnek veri yüklendi: $target (tohum $seed).\n";
 foreach ($story as $line) {
     echo "  - $line\n";
 }
-echo "\nTest accounts:\n";
+echo "\nTest hesapları:\n";
 foreach (Seeder::ACCOUNTS as [$role, $email, $password]) {
     printf("  %-8s %-26s %s\n", $role, $email, $password);
 }

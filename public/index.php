@@ -13,6 +13,8 @@ use App\Controller\AuthController;
 use App\Controller\Controller;
 use App\Controller\HomeController;
 use App\Controller\LeagueController;
+use App\Controller\PlayerAdminController;
+use App\Controller\PlayerController;
 use App\Controller\ReportController;
 use App\Controller\TeamController;
 use App\Controller\TransferController;
@@ -68,12 +70,19 @@ $router->post('/transfers/{id}/delist', TransferController::class, 'delist');
 $router->post('/transfers/{id}/quick-sell', TransferController::class, 'quickSell');
 
 $router->get('/stats', ReportController::class, 'index');
+$router->get('/players/{id}', PlayerController::class, 'show');
 
 $router->get('/admin', AdminController::class, 'index');
 $router->post('/admin/season/generate', AdminController::class, 'generate');
 $router->post('/admin/season/play-week', AdminController::class, 'playWeek');
 $router->post('/admin/season/play-all', AdminController::class, 'playAll');
 $router->post('/admin/season/reset', AdminController::class, 'reset');
+$router->get('/admin/players', PlayerAdminController::class, 'index');
+$router->get('/admin/players/new', PlayerAdminController::class, 'create');
+$router->post('/admin/players', PlayerAdminController::class, 'store');
+$router->get('/admin/players/{id}/edit', PlayerAdminController::class, 'edit');
+$router->post('/admin/players/{id}', PlayerAdminController::class, 'update');
+$router->post('/admin/players/{id}/delete', PlayerAdminController::class, 'delete');
 
 $router->get('/api/standings', ApiController::class, 'standings');
 $router->get('/api/market', ApiController::class, 'market');
@@ -103,7 +112,7 @@ try {
     }
 } catch (Throwable $e) {
     error_log((string) $e);
-    $message = 'Something went wrong on our side. Please try again.';
+    $message = 'Bizim tarafımızda bir hata oluştu. Lütfen tekrar deneyin.';
     $response = $isApi ? Response::json(['error' => $message], 500) : errorPage($container, 500, $message);
 }
 
@@ -118,7 +127,7 @@ function errorPage(Container $container, int $status, string $message): Response
     $view->share('flashes', []);
 
     return Response::html($view->render('errors/error', [
-        'title' => 'Error ' . $status,
+        'title' => 'Hata ' . $status,
         'status' => $status,
         'message' => $message,
     ]), $status);

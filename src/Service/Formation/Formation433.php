@@ -15,7 +15,7 @@ final class Formation433 implements FormationStrategyInterface
 
     public function description(): string
     {
-        return 'Attacking: attack +10%, midfield -3%, defence -8%.';
+        return 'Hücum: hücum +%10, orta saha -%3, defans -%8.';
     }
 
     public function slots(): array

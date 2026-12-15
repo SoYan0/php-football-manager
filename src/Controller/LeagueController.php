@@ -19,7 +19,7 @@ final class LeagueController extends Controller
         $league = $this->container->get(LeagueService::class);
 
         return $this->render('league/standings', [
-            'title' => 'League table',
+            'title' => 'Puan tablosu',
             'table' => $league->table(),
             'currentWeek' => $league->currentWeek(),
             'season' => $league->season(),
@@ -37,7 +37,7 @@ final class LeagueController extends Controller
         $default = $league->nextWeek() ?? max(1, $league->currentWeek());
         $week = (int) $request->query('week', (string) $default);
         if ($weeks > 0 && ($week < 1 || $week > $weeks)) {
-            throw HttpException::notFound('Week ' . $week . ' does not exist.');
+            throw HttpException::notFound($week . '. hafta yok.');
         }
 
         $rows = [];
@@ -46,7 +46,7 @@ final class LeagueController extends Controller
         }
 
         return $this->render('league/fixtures', [
-            'title' => 'Fixtures – week ' . $week,
+            'title' => 'Fikstür – ' . $week . '. hafta',
             'season' => $season,
             'weeks' => $weeks,
             'week' => $week,
@@ -59,10 +59,10 @@ final class LeagueController extends Controller
     public function match(Request $request): Response
     {
         $fixture = $this->container->get(FixtureRepositoryInterface::class)->findById($request->routeInt('id'))
-            ?? throw HttpException::notFound('Match not found.');
+            ?? throw HttpException::notFound('Maç bulunamadı.');
         $result = $this->container->get(ResultRepositoryInterface::class)->findByFixture($fixture->id);
-        $home = $this->teams()->findById($fixture->homeTeamId) ?? throw HttpException::notFound('Club not found.');
-        $away = $this->teams()->findById($fixture->awayTeamId) ?? throw HttpException::notFound('Club not found.');
+        $home = $this->teams()->findById($fixture->homeTeamId) ?? throw HttpException::notFound('Kulüp bulunamadı.');
+        $away = $this->teams()->findById($fixture->awayTeamId) ?? throw HttpException::notFound('Kulüp bulunamadı.');
 
         $positions = [];
         foreach ($this->container->get(PlayerRepositoryInterface::class)->all() as $player) {

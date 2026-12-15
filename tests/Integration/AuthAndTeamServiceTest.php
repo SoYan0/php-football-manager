@@ -73,7 +73,7 @@ final class AuthAndTeamServiceTest extends TestCase
         self::assertSame($user->id, $claimed->managerId);
 
         $this->expectException(DomainException::class);
-        $this->expectExceptionMessage('already manage');
+        $this->expectExceptionMessage('Zaten');
         $teams->claim($user, 3);
     }
 

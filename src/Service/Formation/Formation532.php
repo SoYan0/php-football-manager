@@ -15,7 +15,7 @@ final class Formation532 implements FormationStrategyInterface
 
     public function description(): string
     {
-        return 'Defensive: defence +12%, midfield -3%, attack -12%.';
+        return 'Savunma: defans +%12, orta saha -%3, hücum -%12.';
     }
 
     public function slots(): array

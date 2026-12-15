@@ -43,22 +43,22 @@ final class TransferService
         return $this->tx->transactional(function () use ($buyerTeamId, $playerId): Transfer {
             $buyer = $this->team($buyerTeamId);
             $player = $this->players->findById($playerId)
-                ?? throw new TransferException('Player not found.');
+                ?? throw new TransferException('Oyuncu bulunamadı.');
 
             if ($player->teamId === $buyer->id) {
-                throw new TransferException($player->name . ' is already in your squad.');
+                throw new TransferException($player->name . ' zaten kadronuzda.');
             }
             if (!$player->isAvailable()) {
-                throw new TransferException($player->name . ' is not for sale.');
+                throw new TransferException($player->name . ' satılık değil.');
             }
             if ($this->players->countByTeam($buyer->id) >= self::MAX_SQUAD) {
-                throw new TransferException(sprintf('Your squad already has %d players (the maximum).', self::MAX_SQUAD));
+                throw new TransferException(sprintf('Kadronuzda zaten %d oyuncu var (en fazla bu kadar olabilir).', self::MAX_SQUAD));
             }
 
             $seller = $player->teamId === null ? null : $this->team($player->teamId);
             if ($seller !== null && $this->players->countByTeam($seller->id) <= self::MIN_SQUAD) {
                 throw new TransferException(sprintf(
-                    '%s cannot sell: a club must keep at least %d players.',
+                    '%s satış yapamaz: bir kulüpte en az %d oyuncu kalmalıdır.',
                     $seller->name,
                     self::MIN_SQUAD,
                 ));
@@ -67,7 +67,7 @@ final class TransferService
             $price = $player->price();
             if ($buyer->budget < $price) {
                 throw new TransferException(sprintf(
-                    'Not enough budget: %s costs %s but you have %s.',
+                    'Bütçe yetersiz: %s %s tutuyor, sizin bütçeniz %s.',
                     $player->name,
                     money($price),
                     money($buyer->budget),
@@ -94,7 +94,7 @@ final class TransferService
     public function listPlayer(int $teamId, int $playerId, int $askingPrice): Player
     {
         if ($askingPrice <= 0 || $askingPrice > self::MAX_ASKING_PRICE) {
-            throw new TransferException(sprintf('The asking price must be between €1 and %s.', money(self::MAX_ASKING_PRICE)));
+            throw new TransferException(sprintf('İstenen fiyat 1 € ile %s arasında olmalıdır.', money(self::MAX_ASKING_PRICE)));
         }
 
         return $this->tx->transactional(function () use ($teamId, $playerId, $askingPrice): Player {
@@ -124,7 +124,7 @@ final class TransferService
             $team = $this->team($teamId);
             $player = $this->ownedPlayer($teamId, $playerId);
             if ($this->players->countByTeam($teamId) <= self::MIN_SQUAD) {
-                throw new TransferException(sprintf('You must keep at least %d players.', self::MIN_SQUAD));
+                throw new TransferException(sprintf('Kadronuzda en az %d oyuncu kalmalıdır.', self::MIN_SQUAD));
             }
 
             $fee = self::quickSalePrice($player);
@@ -147,14 +147,14 @@ final class TransferService
 
     private function team(int $teamId): Team
     {
-        return $this->teams->findById($teamId) ?? throw new TransferException('Team not found.');
+        return $this->teams->findById($teamId) ?? throw new TransferException('Kulüp bulunamadı.');
     }
 
     private function ownedPlayer(int $teamId, int $playerId): Player
     {
         $player = $this->players->findById($playerId);
         if ($player === null || $player->teamId !== $teamId) {
-            throw new TransferException('You can only do this with players in your own squad.');
+            throw new TransferException('Bu işlemi yalnızca kendi kadronuzdaki oyuncularla yapabilirsiniz.');
         }
 
         return $player;

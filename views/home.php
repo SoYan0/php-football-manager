@@ -12,46 +12,46 @@
  */
 ?>
 <section class="hero">
-    <h1>Football Manager</h1>
-    <p>Run a club, set your formation, trade players and follow a full home-and-away league.</p>
+    <h1>Futbol Menajerlik</h1>
+    <p>Bir kulüp yönetin, dizilişinizi seçin, oyuncu alıp satın ve çift devreli ligi takip edin.</p>
     <?php if ($season === null): ?>
-        <p class="muted">The season has not started yet. The administrator generates the fixtures.</p>
+        <p class="muted">Sezon henüz başlamadı. Fikstürü yönetici oluşturur.</p>
     <?php elseif ($nextWeek === null): ?>
-        <p><strong>The season is finished</strong> after <?= e($season->totalWeeks) ?> weeks.</p>
+        <p><strong>Sezon bitti</strong> (<?= e($season->totalWeeks) ?> hafta).</p>
     <?php else: ?>
-        <p>Week <strong><?= e($currentWeek) ?></strong> of <?= e($season->totalWeeks) ?> played · next up: week <?= e($nextWeek) ?>.</p>
+        <p><?= e($season->totalWeeks) ?> haftanın <strong><?= e($currentWeek) ?></strong>. haftası oynandı · sıradaki: <?= e($nextWeek) ?>. hafta.</p>
     <?php endif; ?>
     <?php if ($currentUser === null): ?>
-        <p><a class="btn" href="/register">Become a manager</a> <a class="btn btn-ghost" href="/login">Log in</a></p>
+        <p><a class="btn" href="/register">Menajer ol</a> <a class="btn btn-ghost" href="/login">Giriş yap</a></p>
     <?php elseif ($myTeam === null && !$currentUser->isAdmin()): ?>
-        <p><a class="btn" href="/teams">Pick a club to manage</a></p>
+        <p><a class="btn" href="/teams">Yönetecek bir kulüp seçin</a></p>
     <?php endif; ?>
 </section>
 
 <div class="grid-2">
     <section class="card">
-        <h2>Top of the table</h2>
+        <h2>Puan tablosu</h2>
         <?php $live = false; $highlightTeamId = $myTeam?->id; require __DIR__ . '/partials/standings_table.php'; ?>
-        <p><a href="/standings">Full table →</a></p>
+        <p><a href="/standings">Tablonun tamamı →</a></p>
     </section>
 
     <section class="card">
         <?php if ($myTeam !== null): ?>
             <h2><?= e($myTeam->name) ?></h2>
-            <p>Budget: <strong><?= e(money($myTeam->budget)) ?></strong> · Formation: <strong><?= e($myTeam->formation) ?></strong></p>
+            <p>Bütçe: <strong><?= e(money($myTeam->budget)) ?></strong> · Diziliş: <strong><?= e($myTeam->formation) ?></strong></p>
             <?php if ($myNext !== null): ?>
-                <p>Next match (week <?= e($myNext->week) ?>):
-                    <strong><?= e($teamNames[$myNext->homeTeamId] ?? '?') ?></strong> vs
+                <p>Sıradaki maç (<?= e($myNext->week) ?>. hafta):
+                    <strong><?= e($teamNames[$myNext->homeTeamId] ?? '?') ?></strong> –
                     <strong><?= e($teamNames[$myNext->awayTeamId] ?? '?') ?></strong></p>
             <?php endif; ?>
-            <p><a class="btn btn-small" href="/teams/<?= e($myTeam->id) ?>">Manage squad</a>
-               <a class="btn btn-small btn-ghost" href="/transfers">Transfer market</a></p>
+            <p><a class="btn btn-small" href="/teams/<?= e($myTeam->id) ?>">Kadroyu yönet</a>
+               <a class="btn btn-small btn-ghost" href="/transfers">Transfer pazarı</a></p>
             <hr>
         <?php endif; ?>
 
-        <h2>Latest results<?= $currentWeek > 0 ? ' · week ' . e($currentWeek) : '' ?></h2>
+        <h2>Son sonuçlar<?= $currentWeek > 0 ? ' · ' . e($currentWeek) . '. hafta' : '' ?></h2>
         <?php if ($latest === []): ?>
-            <p class="muted">No matches played yet.</p>
+            <p class="muted">Henüz maç oynanmadı.</p>
         <?php else: ?>
             <ul class="match-list">
                 <?php foreach ($latest as ['fixture' => $fixture, 'result' => $result]): ?>

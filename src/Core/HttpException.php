@@ -16,12 +16,12 @@ final class HttpException extends RuntimeException
         parent::__construct($message, $status);
     }
 
-    public static function notFound(string $message = 'Page not found.'): self
+    public static function notFound(string $message = 'Sayfa bulunamadı.'): self
     {
         return new self(404, $message);
     }
 
-    public static function forbidden(string $message = 'You are not allowed to do this.'): self
+    public static function forbidden(string $message = 'Bu işlem için yetkiniz yok.'): self
     {
         return new self(403, $message);
     }

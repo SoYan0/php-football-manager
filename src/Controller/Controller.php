@@ -74,14 +74,14 @@ abstract class Controller
 
     protected function requireUser(): User
     {
-        return $this->user() ?? throw new HttpException(401, 'Please log in first.');
+        return $this->user() ?? throw new HttpException(401, 'Lütfen önce giriş yapın.');
     }
 
     protected function requireAdmin(): User
     {
         $user = $this->requireUser();
         if (!$user->isAdmin()) {
-            throw HttpException::forbidden('Only the league administrator can do this.');
+            throw HttpException::forbidden('Bu işlemi yalnızca lig yöneticisi yapabilir.');
         }
 
         return $user;
@@ -93,14 +93,14 @@ abstract class Controller
         $user = $this->requireUser();
 
         return $this->teams()->findByManager($user->id)
-            ?? throw HttpException::forbidden('You need to manage a club first. Pick one on the Clubs page.');
+            ?? throw HttpException::forbidden('Önce bir kulüp yönetmelisiniz. Kulüpler sayfasından birini seçin.');
     }
 
     /** Every POST must carry the session's CSRF token. */
     protected function verifyCsrf(Request $request): void
     {
         if (!$this->csrf->isValid($request->input('_csrf'))) {
-            throw new HttpException(419, 'Your form expired. Please go back, reload the page and try again.');
+            throw new HttpException(419, 'Formun süresi doldu. Lütfen geri dönüp sayfayı yenileyin ve tekrar deneyin.');
         }
     }
 
