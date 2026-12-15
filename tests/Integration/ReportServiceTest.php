@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\UsesTempDataDir;
 
 /**
- * FR-25: statistics. The reports come from SQL (JOIN / GROUP BY) on MySQL and from PHP
+ * FR-22: statistics. The reports come from SQL (JOIN / GROUP BY) on MySQL and from PHP
  * arrays on JSON; both are checked here against a simple recount of the results.
  */
 final class ReportServiceTest extends TestCase

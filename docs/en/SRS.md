@@ -11,12 +11,15 @@
 | Team members | Abdulaziz Wakah (2207231586) · Abdirisak Abdulle (2207231516) |
 | Standard followed | Structure adapted from IEEE 830 / ISO/IEC/IEEE 29148 |
 
+
+> **Archived:** this is the English SRS version 1.0 as handed in for Stage 2. The current requirements document is the Turkish [srs.md](../srs.md) (version 2.0, Stage 3: MySQL, FR-26 – FR-30).
+
 ---
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies the requirements of a browser-based football manager game. It is the reference for design, implementation, testing and grading. Every requirement has an ID (`FR-xx`, `NFR-xx`) that is traced to tests in [traceability.md](traceability.md).
+This document specifies the requirements of a browser-based football manager game. It is the reference for design, implementation, testing and grading. Every requirement has an ID (`FR-xx`, `NFR-xx`) that is traced to tests in [izlenebilirlik.md](../izlenebilirlik.md) (Turkish).
 
 ### 1.2 Scope
 Managers each run one club in a league: they manage the squad, choose a formation and trade players on a transfer market with a budget. An administrator generates a double round-robin fixture list and plays the league week by week. Matches are simulated on the server from player strengths using a **seeded** random generator, so the same seed always gives the same result. A league table is kept sorted by points, goal difference and goals scored.

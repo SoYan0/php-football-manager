@@ -1,30 +1,30 @@
-# Grup İçi Katkı Dökümanı (Team Contributions)
+# Grup İçi Katkı Belgesi
 
-Project #3 – Football Manager · PHP Programming
+Proje #3 – Futbol Menajerlik · PHP Programlama
 
-| Name | Student number | GitHub username |
+| Ad Soyad | Öğrenci no | GitHub kullanıcı adı |
 |---|---|---|
-| Abdulaziz Wakah | 2207231586 | _(fill in)_ |
-| Abdirisak Abdulle | 2207231516 | _(fill in)_ |
+| Abdulaziz Wakah | 2207231586 | SoYan0 |
+| Abdirisak Abdulle | 2207231516 | _(doldurulacak)_ |
 
-Each member writes what **they** did. Keep it honest: the instructor compares this file with the
-commit history and asks each member to defend their own part in the presentation.
-Link each item to a requirement ID from the [SRS](SRS.md) and to its commits or pull request.
+Her üye **kendi yaptığı** işi yazar. Dürüst olun: hoca bu dosyayı commit geçmişiyle karşılaştırır ve sunumda her üyeden kendi bölümünü savunmasını ister. Her maddeyi bir gereksinim numarasına ([srs.md](srs.md)) ve commit/PR'a bağlayın.
+
+Ayrıntılı katkı tablosu ve commit geçmişinden doğrulanabilen bilgiler: [surec-raporu.md §6](surec-raporu.md#6-üyelerin-katkıları).
 
 ## Abdulaziz Wakah
 
-| Date | Work | Requirements | Commits / PR |
+| Tarih | İş | Gereksinimler | Commit / PR |
 |---|---|---|---|
-| 2026-12-09 | Initial Stage 2 version with an AI assistant (see [AI log](ai-gunlugu.md)): SRS, architecture, JSON storage, services, pages, tests | all | first 9 commits |
+| 09.12.2026 | SRS ve Aşama 2 ilk sürümü, yapay zekâ asistanıyla ([ai-gunlugu.md](ai-gunlugu.md)) | tümü | ilk 11 commit |
+| 15.12.2026 | Aşama 3: MySQL geçişi, yeni özellikler, Türkçe arayüz ve belgeler, yapay zekâ asistanıyla | FR-26 – FR-30, NFR-03, NFR-04 | PR #1, #2, #3 |
 | | | | |
 
 ## Abdirisak Abdulle
 
-| Date | Work | Requirements | Commits / PR |
+| Tarih | İş | Gereksinimler | Commit / PR |
 |---|---|---|---|
 | | | | |
 
-## How we split the work
+## İş bölümü
 
-_(Write down who owns which part — e.g. one member the league/simulation, the other the transfer market —
-so that each of you can explain your part line by line.)_
+_(Kimin hangi bölümü sunumda anlatacağını yazın; ör. bir üye lig ve simülasyon, diğeri transfer pazarı ve veritabanı.)_
