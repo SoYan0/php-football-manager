@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8d41d6968fb6ae584f55d2f945c0340f",
+    "content-hash": "bec369c0fe77f1148d85e4744886040c",
     "packages": [],
     "packages-dev": [
         {
@@ -1872,7 +1872,9 @@
     "platform": {
         "php": ">=8.2",
         "ext-json": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
