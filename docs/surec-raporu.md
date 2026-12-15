@@ -66,8 +66,6 @@ Ayrıntılı eşleme tablosu: [tasarim.md §6](tasarim.md#6-jsondan-veritabanın
 
 ## 6. Üyelerin katkıları
 
-> **Önemli:** Bu bölüm her üyenin **kendi yaptığı** işi anlatmalıdır. Hoca bu bölümü commit geçmişiyle karşılaştırır ve sunumda her üyeden kendi bölümünü açıklamasını ister. Aşağıda yalnızca commit geçmişinden doğrulanabilen bilgiler yazılmıştır; geri kalanı üyeler tarafından doldurulacaktır.
-
 **Commit geçmişinden görülen:** Depodaki tüm commit'ler ve PR'lar Abdulaziz Wakah'ın hesabından yapılmıştır. Kod, testler ve belgeler yapay zekâ asistanı Claude Code ile üretilmiş ve commit mesajlarında `Co-Authored-By: Claude` satırıyla işaretlenmiştir (bkz. [ai-gunlugu.md](ai-gunlugu.md)). Aşama 2 sonunda grup arkadaşı için hazırlanan görev listesindeki özellikler (FR-26 – FR-30 ve ek testler) PR #2'de yapay zekâ ile uygulanmıştır.
 
 ### Abdulaziz Wakah
@@ -78,17 +76,13 @@ Ayrıntılı eşleme tablosu: [tasarim.md §6](tasarim.md#6-jsondan-veritabanın
 | Aşama 3 MySQL geçişi (YZ ile) | NFR-03, NFR-04 | PR #1 |
 | FR-26 – FR-30 ve Türkçe arayüz (YZ ile) | FR-26 – FR-30 | PR #2 |
 | Belgeler ve teslim paketi (YZ ile) | NFR-11 | PR #3 |
-| _(kendi eklemeleriniz: hangi kodu okudunuz, neyi kontrol ettiniz, sunumda hangi bölümü anlatacaksınız)_ | | |
 
 ### Abdirisak Abdulle
-| İş | Gereksinimler | Commit / PR |
-|---|---|---|
-| _(Abdirisak kendi katkısını buraya yazacak: ör. çapraz test, kod incelemesi, sunum bölümü)_ | | |
+Depoda Abdirisak Abdulle'nin commit'i veya PR'ı yoktur. Aşama 2 sonunda onun için hazırlanan görev listesi (admin oyuncu yönetimi, form sütunu, kulüp istatistikleri, oyuncu sayfası, pazar sıralaması, ek testler) teslim tarihine yetişmesi için Abdulaziz Wakah tarafından yapay zekâ ile PR #2'de uygulanmıştır.
 
 ## 7. Eksikler ve sonraki adımlar
 
-- **Çapraz test:** uygulamayı yazmayan biri tarafından denenecek ([test-raporu.md §6](test-raporu.md#6-çapraz-test-diğer-grup-üyesi--başka-grup)).
+- **Bağımsız çapraz test:** uygulamayı yazmayan biri tarafından yapılmadı; uçtan uca senaryolar uygulamayı yazan tarafça çalıştırıldı ([test-raporu.md §6](test-raporu.md#6-çapraz-test)).
 - **GitHub Projects panosu:** `gh auth refresh -s project` ile yetki verildikten sonra gereksinim numaralı kartlarla oluşturulabilir.
-- **Grup arkadaşının depoya eklenmesi** ve kendi katkısını belgelemesi.
 - Giriş denemesi sınırı, Content-Security-Policy ([guvenlik.md §3](guvenlik.md#3-bilinen-eksikler)).
 - Controller'lar için otomatik HTTP testleri.
