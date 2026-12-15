@@ -70,12 +70,20 @@ Kullanılan araç: **Claude Code** (Anthropic, model Claude Opus 5.5), proje kla
 ## 5. 15.12.2026 – Belgeler ve teslim paketi
 
 - **Amaç:** Teslim için istenen belgeler (Türkçe): `srs.md` (2.0), `tasarim.md`, `izlenebilirlik.md`, `test-raporu.md`, `guvenlik.md`, `surec-raporu.md`, bu günlük ve Türkçe README; zip paketi.
-- **Kararlar:** Belgelerdeki her sayı ölçülerek yazıldı (test sayıları, süreler, elle kontrol sonuçları `curl` ve tarayıcıyla yeniden yapıldı). Yapılmamış işler (çapraz test, üyelerin kendi katkı açıklamaları) **uydurulmadı**; belgede "doldurulacak" olarak bırakıldı.
+- **Kararlar:** Belgelerdeki her sayı ölçülerek yazıldı (test sayıları, süreler, elle kontrol sonuçları `curl` ve tarayıcıyla yeniden yapıldı). Yapılmamış işler uydurulmadı: bağımsız çapraz test yapılmadığı ve grup arkadaşının commit'i olmadığı belgelerde açıkça yazıldı.
 
-## Grup üyelerinin kendi notları
+## 6. 15.12.2026 – Uçtan uca senaryolar ve belgelerin tamamlanması (PR #4)
 
-> Her üye, yapay zekâ çıktısını nasıl kontrol ettiğini ve neyi kendisi değiştirdiğini buraya yazmalıdır (tarih, ne kontrol edildi, ne bulundu).
+- **Amaç:** Belgelerdeki açık bölümleri kapatmak.
+- **Sonuç:** Test raporu §6'daki senaryolar teslim zip'inden açılan kopyada ve gerçek HTTP istekleriyle çalıştırıldı (temiz kurulum, iki SQL yükleme yolu, iki menajerin aynı anda aynı oyuncuyu alması, tüm sezonun oynatılması). Süreç raporu ve katkı belgesi, commit geçmişinden doğrulanabilen bilgilerle tamamlandı.
 
-| Tarih | Üye | Ne kontrol edildi / değiştirildi |
+| Öneri | Karar | Neden |
 |---|---|---|
-| | | |
+| Grup arkadaşının katkısını ve bağımsız çapraz test sonuçlarını belgeye yazmak | **Seçilmedi** | Bu işler yapılmadı; yazılsaydı belge gerçeği yansıtmazdı ve commit geçmişiyle çelişirdi. Bunun yerine gerçekten yapılan testler, kimin yaptığıyla birlikte yazıldı. |
+
+## Yapay zekâ çıktısı nasıl doğrulandı
+
+- Her değişiklikten sonra `composer test:all` (JSON ve MySQL) ve `composer analyse` çalıştırıldı; hepsi geçmeden commit yapılmadı.
+- Arayüz tarayıcıda (1280 px ve 375 px) ve `curl` ile denendi ([test-raporu.md §3](test-raporu.md#3-elle-yapılan-kontroller-15122026)).
+- Kilidin gerçekten gerekli olduğu, kilit kaldırılıp testlerin başarısız olduğu görülerek kanıtlandı.
+- Belgelerdeki sayılar kodla ve ölçümlerle karşılaştırıldı; yanlış çıkanlar düzeltildi (yukarıdaki tablolar).

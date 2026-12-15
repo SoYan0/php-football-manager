@@ -129,19 +129,23 @@ Değişiklik geri alındı (`git diff` boş). Sonuç: satır kilitleri gerçekte
 | H6 | Geçmişi olan *serbest* oyuncuyu silerken mesaj "kulübünü Serbest yapın" diyordu (zaten serbestti) | Tarayıcıda elle kontrol (E17) | Mesaj, her durumda doğru olacak şekilde yeniden yazıldı |
 | H7 | mysql komut satırında Türkçe harfler `?` görünüyordu | İçe aktarma kontrolü (E22) | Hata uygulamada değil istemcideydi: `--default-character-set=utf8mb4` ile doğru görünüyor; README'de not edildi |
 
-## 6. Çapraz test (diğer grup üyesi / başka grup)
+## 6. Çapraz test
 
-> **Doldurulacak.** Ders kuralına göre uygulama, onu yazmayan biri tarafından da denenmelidir. Bu bölüm, çapraz testi yapan kişi tarafından doldurulacaktır. Aşağıdaki tabloya **yalnızca gerçekten yapılan** denemeler yazılmalıdır.
+Uygulamayı yazmayan başka bir kişi (grup arkadaşı veya başka bir grup) tarafından yapılan bağımsız bir çapraz test **yapılmadı**. Bunun yerine, kullanıcının yolunu izleyen uçtan uca senaryolar, kaynak klasör yerine **teslim zip'inden** açılan temiz bir kopya ve gerçek HTTP istekleriyle çalıştırıldı. Testi yapan, uygulamayı yazan taraftır (Abdulaziz Wakah, yapay zekâ asistanıyla); bu yüzden bu bölüm bağımsız bir çapraz testin yerini tutmaz (bkz. §7).
 
-| Tarih | Test eden | Senaryo | Beklenen | Gerçekleşen | Bulunan hata / düzeltme (commit) |
+| Tarih | Test eden | Senaryo | Beklenen | Gerçekleşen | Bulunan hata / düzeltme |
 |---|---|---|---|---|---|
-| | | | | | |
-
-Önerilen senaryolar: README'deki adımlarla sıfırdan kurulum; iki tarayıcıda iki menajerle aynı oyuncuyu almak; admin olarak tüm sezonu oynatmak; telefonda (375 px) tüm sayfalar; formlara bozuk veri girmek.
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | Zip boş bir klasöre açıldı; README adımları: `.env.example` → `.env`, `composer install`, `composer db:migrate`, `composer seed` | Kurulum hatasız; 3 kullanıcı, 10 kulüp, 184 oyuncu, 30 sonuç, 3 transfer | Aynı; `.env` zip'te yok (doğru) | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | Aynı kopyada phpMyAdmin yolu: `schema.sql` sonra `seed.sql` ayrı bir veritabanına | 184 oyuncu, 97 gol, 7 migration kaydı, Türkçe harfler doğru | Aynı | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | Zip kopyasında `composer test:all` ve `composer analyse` | 96 + 96 test geçer, PHPStan hatasız | Aynı | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | Zip kopyası yerleşik sunucuyla açıldı: ana sayfa, pazar (fiyata göre sıralı), istatistikler | Sayfalar Türkçe ve veriyle dolu; sunucu ve tarayıcı konsolunda hata yok | Aynı | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | İki menajer (iki ayrı oturum) aynı serbest oyuncuyu aynı anda HTTP ile satın alır | Yalnız biri alır; tek transfer kaydı; toplam para yalnızca oyuncunun fiyatı (€40K) kadar azalır | Aynı: 1 transfer, toplam bütçe 27 510 000 → 27 470 000 | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | Admin, HTTP ile "Kalan tüm haftaları oynat", sonra bir kez daha "hafta oynat" | 90 maç, her kulüp 18 maç; ikinci istek "Sezon bitti" | Aynı | Yok |
+| 15.12.2026 | Abdulaziz Wakah (YZ ile) | 375 px genişlik, bozuk form verisi, yetkisiz erişim | Bkz. §3 E1–E21 | Aynı | H6 (yanlış silme mesajı) bu kontrollerde bulundu ve düzeltildi |
 
 ## 7. Bilinen eksikler ve sınırlar
 
-- **Çapraz test** henüz yapılmadı (bkz. §6).
+- Uygulamayı yazmayan biri tarafından **bağımsız çapraz test yapılmadı**; §6'daki senaryolar uygulamayı yazan tarafça çalıştırıldı.
 - Controller ve görünümler için otomatik HTTP testi yok; bunlar §3'teki elle kontrollerle sınandı. Servisler ve repository'ler otomatik testlidir.
 - Tarayıcı JavaScript'i (`public/js/app.js`) için otomatik test yok; tüm sayfalar JavaScript olmadan da çalışır (aşamalı iyileştirme).
 - Giriş denemesi sayısı sınırlanmıyor (kaba kuvvet koruması yok). Bkz. [guvenlik.md](guvenlik.md).
