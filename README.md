@@ -25,6 +25,7 @@ seçilebilir (`.env` içinde `STORAGE=json`); aynı 96 test iki depolamada da ge
 | [docs/surec-raporu.md](docs/surec-raporu.md) | Süreç raporu, kararlar, sorunlar, üyelerin katkıları |
 | [docs/ai-gunlugu.md](docs/ai-gunlugu.md) | Yapay zekâ kullanım günlüğü |
 | [docs/katki.md](docs/katki.md) | Grup içi katkı belgesi |
+| [GitHub Projects panosu](https://github.com/users/SoYan0/projects/1) | Her gereksinim için bir kart: metin, testler, hangi PR'da yapıldığı |
 | [docs/en/SRS.md](docs/en/SRS.md) | Aşama 2'de teslim edilen İngilizce SRS (1.0), ek olarak |
 
 ## Gereksinimler (sürümler)

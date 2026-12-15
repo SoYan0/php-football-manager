@@ -14,6 +14,8 @@ Depo: https://github.com/SoYan0/php-football-manager
 | 15.12.2026 | Aşama 3 | MySQL şeması, migration, PDO repository'ler, seed, eşzamanlılık testleri | PR #1 (4 commit, 3 eşzamanlılık testi) |
 | 15.12.2026 | Aşama 3 | FR-26 – FR-30 yeni özellikler, 26 yeni test (Aşama 3 toplamı: 29), Türkçe arayüz | PR #2 (2 commit) |
 | 15.12.2026 | Aşama 3 | Türkçe belgeler, README, teslim paketi | PR #3 |
+| 15.12.2026 | Aşama 3 | Belgelerin açık bölümleri, uçtan uca senaryolar | PR #4 |
+| 15.12.2026 | Aşama 3 | [GitHub Projects panosu](https://github.com/users/SoYan0/projects/1): her gereksinim (FR-01 – FR-30, NFR-01 – NFR-11) bir kart; kartta gereksinim, testleri ve hangi aşamada/PR'da yapıldığı | PR #5 |
 
 ## 2. Aşama 3'te yapılan işler
 
@@ -62,7 +64,7 @@ Ayrıntılı eşleme tablosu: [tasarim.md §6](tasarim.md#6-jsondan-veritabanın
 | JSON ve MySQL'de aynı sıralama | Ad sıralamasında `utf8mb4_bin` ve her sıralamaya son anahtar olarak `id` eklendi |
 | Tarih biçimi (ISO-8601 ↔ `DATETIME`) | Modeller ISO-8601 kullanmaya devam ediyor; dönüşüm yalnızca `Database` içinde |
 | `composer.lock` güncel değildi | `composer update --lock`; `composer validate` temiz |
-| GitHub Projects panosu oluşturulamadı | `gh` aracının `project` yetkisi yok; backlog SRS'teki kullanıcı hikâyeleri ve gereksinim numaralarıyla tutuldu (bkz. §7) |
+| GitHub Projects panosu geç oluşturuldu | `gh` aracının önce `project` yetkisi yoktu; o zamana kadar backlog SRS'teki gereksinim numaralarıyla tutuldu. Yetki verildikten sonra (15.12.2026) pano oluşturuldu (bkz. §1) |
 
 ## 6. Üyelerin katkıları
 
@@ -83,6 +85,5 @@ Depoda Abdirisak Abdulle'nin commit'i veya PR'ı yoktur. Aşama 2 sonunda onun i
 ## 7. Eksikler ve sonraki adımlar
 
 - **Bağımsız çapraz test:** uygulamayı yazmayan biri tarafından yapılmadı; uçtan uca senaryolar uygulamayı yazan tarafça çalıştırıldı ([test-raporu.md §6](test-raporu.md#6-çapraz-test)).
-- **GitHub Projects panosu:** `gh auth refresh -s project` ile yetki verildikten sonra gereksinim numaralı kartlarla oluşturulabilir.
 - Giriş denemesi sınırı, Content-Security-Policy ([guvenlik.md §3](guvenlik.md#3-bilinen-eksikler)).
 - Controller'lar için otomatik HTTP testleri.
