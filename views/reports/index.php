@@ -22,7 +22,7 @@
                     <thead><tr><th>#</th><th class="left">Oyuncu</th><th class="left hide-sm">Kulüp</th><th>Gol</th></tr></thead>
                     <tbody>
                     <?php foreach ($scorers as $i => $s): ?>
-                        <tr><td><?= e($i + 1) ?></td><td class="left"><a href="/players/<?= e($s['player_id']) ?>"><?= e($s['name']) ?></a></td><td class="left hide-sm"><?= e($s['team']) ?></td><td><strong><?= e($s['goals']) ?></strong></td></tr>
+                        <tr><td><?= e($i + 1) ?></td><td class="left"><a href="<?= e(url('/players/' . $s['player_id'])) ?>"><?= e($s['name']) ?></a></td><td class="left hide-sm"><?= e($s['team']) ?></td><td><strong><?= e($s['goals']) ?></strong></td></tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -39,7 +39,7 @@
             <?php endforeach; ?>
             <?php if ($biggestWin !== null): ?>
                 <h3>En farklı galibiyet</h3>
-                <p><a href="/matches/<?= e($biggestWin['fixture_id']) ?>">
+                <p><a href="<?= e(url('/matches/' . $biggestWin['fixture_id'])) ?>">
                     <?= e($biggestWin['home']) ?> <?= e($biggestWin['home_goals']) ?> – <?= e($biggestWin['away_goals']) ?> <?= e($biggestWin['away']) ?>
                 </a> <span class="muted">(<?= e($biggestWin['week']) ?>. hafta)</span></p>
             <?php endif; ?>

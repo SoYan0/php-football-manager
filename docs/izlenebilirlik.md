@@ -6,7 +6,7 @@ Gereksinim numaraları [srs.md](srs.md) belgesindedir. Testlerin sonuçları ve 
 
 - Tüm testler, JSON ve MySQL üzerinde: `composer test:all` (PHPUnit 11). Yalnızca MySQL: `composer test:mysql`. Yalnızca JSON: `composer test`.
 - Statik analiz: `composer analyse` (PHPStan seviye 8).
-- Aynı 96 test iki depolamada da çalışır, yani her "Integration" testi hem `Json*` hem `Pdo*` repository'leri sınar.
+- Aynı 111 test iki depolamada da çalışır, yani her "Integration" testi hem `Json*` hem `Pdo*` repository'leri sınar.
 
 Tür sütunu: **Birim** = tek sınıf, veri saklamadan bağımsız; **Entegrasyon** = servis + repository + gerçek depolama (JSON dosyası veya MySQL test veritabanı); **Paralel** = aynı anda çalışan ayrı PHP süreçleri; **Elle** = tarayıcıda yapılan kontrol (aşağıdaki ikinci tablo).
 
@@ -46,13 +46,15 @@ Tür sütunu: **Birim** = tek sınıf, veri saklamadan bağımsız; **Entegrasyo
 | NFR-04 | Transaction, geri alma, eşzamanlılık | `ConcurrencyTest` (3 test, gerçek paralel süreçler); `JsonStoreTest::testFailedTransactionIsRolledBack`, `testInsideATransactionReadsSeeTheBufferedWrites`; `TransferServiceTest::testBuyingWithoutEnoughBudgetIsRejectedAndNothingChanges` | Paralel + entegrasyon |
 | NFR-05 | Güvenlik | `CsrfTest` (5 test), `AuthAndTeamServiceTest::testRegisterHashesThePasswordAndLoginWorks` (şifre özeti), `MarketSortTest::testSortFromTheRequestIsWhitelisted`; diğerleri elle ve [guvenlik.md](guvenlik.md) | Birim + elle |
 | NFR-01 | Yönlendirme (front controller) | `RouterTest` (5 test: sabit yol, `{id}` parametresi, sayı olmayan id, 404, 405) | Birim |
+| NFR-01 | Her klasörde çalışma (sabit yol yok) | `BaseUrlTest` (10 test); Apache alt klasöründe tüm bağlantılar elle ([test-raporu.md §6](test-raporu.md#6-çapraz-test)) | Birim + elle |
+| NFR-01 | Anlaşılır veritabanı hataları | `DatabaseProblemTest` (5 test) | Birim |
 | NFR-06 | Belirlenebilir rastgelelik | `SeededRandomTest::testSameSeedGivesSameSequence`, `testValuesStayInRange` | Birim |
 | NFR-08 | Statik analiz | `composer analyse` → seviye 8'de 0 hata | Araç |
 | NFR-09 | 375 px genişlik | Elle | Elle |
 | NFR-10 | Performans | `LeagueServiceTest::testSameSeedReproducesTheWholeSeason` 3 tam sezon (270 maç) oynatır. Ölçüm: 10 kulüplük sezonu oluşturup 18 haftayı oynatmak JSON'da 0,05 sn, MySQL'de 0,09 sn (sınır 2 sn). Tüm paket her depolamada ~13–15 sn; bunun ~5,7 sn'si eşzamanlılık testlerindeki bilinçli beklemelerdir | Entegrasyon |
 
 **Çekirdek problem testleri (fikstür, simülasyon, tablo): 33** (en az 10 isteniyor).
-Toplam: **96 test**, her depolamada ~10 180 doğrulama (assertion).
+Toplam: **111 test**, her depolamada ~10 220 doğrulama (assertion).
 
 ## Tarayıcıda elle yapılan kontroller
 

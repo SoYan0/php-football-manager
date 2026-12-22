@@ -11,10 +11,10 @@ $value = static function (string $field, string $current) use ($old): string {
 };
 $teamValue = $value('team_id', $player?->teamId === null ? '' : (string) $player->teamId);
 ?>
-<p><a href="/admin/players">← Oyuncu yönetimi</a></p>
+<p><a href="<?= e(url('/admin/players')) ?>">← Oyuncu yönetimi</a></p>
 <section class="card narrow">
     <h1><?= $player === null ? 'Yeni oyuncu' : e($player->name) . ' – düzenle' ?></h1>
-    <form method="post" action="<?= $player === null ? '/admin/players' : '/admin/players/' . e($player->id) ?>" novalidate>
+    <form method="post" action="<?= e(url($player === null ? '/admin/players' : '/admin/players/' . $player->id)) ?>" novalidate>
         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
 
         <label for="name">Ad soyad</label>

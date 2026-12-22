@@ -11,7 +11,7 @@
  */
 ?>
 <h1>Sezon yönetimi</h1>
-<p><a class="btn btn-small btn-ghost" href="/admin/players">Oyuncu yönetimi →</a></p>
+<p><a class="btn btn-small btn-ghost" href="<?= e(url('/admin/players')) ?>">Oyuncu yönetimi →</a></p>
 <section class="card">
     <h2>Durum</h2>
     <?php if ($season === null): ?>
@@ -26,7 +26,7 @@
     <section class="card">
         <h2>Fikstür oluştur</h2>
         <p class="muted">Çift devreli lig: her kulüp diğer her kulüple bir kez iç sahada, bir kez deplasmanda oynar. Aynı tohum her zaman aynı fikstürü ve aynı sonuçları verir.</p>
-        <form method="post" action="/admin/season/generate">
+        <form method="post" action="<?= e(url('/admin/season/generate')) ?>">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
             <label for="seed">Tohum (seed)</label>
             <input id="seed" name="seed" type="number" min="0" max="2147483647" required
@@ -38,16 +38,16 @@
 
     <section class="card">
         <h2>Oynat</h2>
-        <form method="post" action="/admin/season/play-week" class="inline">
+        <form method="post" action="<?= e(url('/admin/season/play-week')) ?>" class="inline">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
             <button class="btn" type="submit" <?= $nextWeek === null ? 'disabled' : '' ?>><?= e($nextWeek ?? '') ?><?= $nextWeek === null ? '' : '. ' ?>haftayı oynat</button>
         </form>
-        <form method="post" action="/admin/season/play-all" class="inline">
+        <form method="post" action="<?= e(url('/admin/season/play-all')) ?>" class="inline">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
             <button class="btn btn-ghost" type="submit" <?= $nextWeek === null ? 'disabled' : '' ?>>Kalan tüm haftaları oynat</button>
         </form>
         <hr>
-        <form method="post" action="/admin/season/reset" data-confirm="Tüm fikstür ve sonuçlar silinsin mi?">
+        <form method="post" action="<?= e(url('/admin/season/reset')) ?>" data-confirm="Tüm fikstür ve sonuçlar silinsin mi?">
             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
             <button class="btn btn-danger" type="submit" <?= $season === null ? 'disabled' : '' ?>>Sezonu sıfırla</button>
         </form>

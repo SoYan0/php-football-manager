@@ -20,7 +20,7 @@ $canSell = count($squad) > $minSquad;
     <section class="card">
         <h2>Diziliş: <?= e($team->formation) ?></h2>
         <?php if ($isOwner): ?>
-            <form method="post" action="/my-team/formation" class="formation-form">
+            <form method="post" action="<?= e(url('/my-team/formation')) ?>" class="formation-form">
                 <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                 <?php foreach ($formations as $key => $formation): ?>
                     <label class="radio">
@@ -75,7 +75,7 @@ $canSell = count($squad) > $minSquad;
                         <?php if (isset($starters[$player->id])): ?><span class="badge">XI</span><?php endif; ?>
                         <?php if ($player->isListed): ?><span class="badge badge-warn">Listede <?= e(money($player->askingPrice ?? 0)) ?></span><?php endif; ?>
                     <?php $badges = (string) ob_get_clean(); ?>
-                    <td class="left"><a href="/players/<?= e($player->id) ?>"><?= e($player->name) ?></a><div class="show-sm"><?= $badges /* escaped above */ ?></div></td>
+                    <td class="left"><a href="<?= e(url('/players/' . $player->id)) ?>"><?= e($player->name) ?></a><div class="show-sm"><?= $badges /* escaped above */ ?></div></td>
                     <td class="hide-sm"><?= e($player->age) ?></td>
                     <td><?= e($player->rating) ?></td>
                     <td class="hide-sm"><?= e(money($player->value)) ?></td>
@@ -83,12 +83,12 @@ $canSell = count($squad) > $minSquad;
                     <?php if ($isOwner): ?>
                         <td class="left actions">
                             <?php if ($player->isListed): ?>
-                                <form method="post" action="/transfers/<?= e($player->id) ?>/delist" class="inline">
+                                <form method="post" action="<?= e(url('/transfers/' . $player->id)) ?>/delist" class="inline">
                                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                                     <button class="btn btn-small btn-ghost" type="submit">Listeden çıkar</button>
                                 </form>
                             <?php else: ?>
-                                <form method="post" action="/transfers/<?= e($player->id) ?>/list" class="inline list-form">
+                                <form method="post" action="<?= e(url('/transfers/' . $player->id)) ?>/list" class="inline list-form">
                                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                                     <label class="sr-only" for="price-<?= e($player->id) ?>"><?= e($player->name) ?> için istenen fiyat</label>
                                     <input id="price-<?= e($player->id) ?>" name="asking_price" type="number" min="1" step="10000"
@@ -97,7 +97,7 @@ $canSell = count($squad) > $minSquad;
                                 </form>
                             <?php endif; ?>
                             <?php if ($canSell): ?>
-                                <form method="post" action="/transfers/<?= e($player->id) ?>/quick-sell" class="inline"
+                                <form method="post" action="<?= e(url('/transfers/' . $player->id)) ?>/quick-sell" class="inline"
                                       data-confirm="<?= e($player->name) ?> şimdi <?= e(money(\App\Service\TransferService::quickSalePrice($player))) ?> karşılığında satılsın mı? (değerin %<?= e($quickSalePercent) ?>'i)">
                                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                                     <button class="btn btn-small btn-danger" type="submit">Hızlı sat</button>
@@ -133,10 +133,10 @@ $canSell = count($squad) > $minSquad;
             </table>
         </div>
         <?php if ($stats['biggest_win'] !== null): $w = $stats['biggest_win']; ?>
-            <p>En farklı galibiyet: <a href="/matches/<?= e($w['fixture_id']) ?>"><?= e($w['scored']) ?>–<?= e($w['conceded']) ?>, <?= e($w['opponent']) ?> karşısında (<?= $w['home'] ? 'iç saha' : 'deplasman' ?>)</a></p>
+            <p>En farklı galibiyet: <a href="<?= e(url('/matches/' . $w['fixture_id'])) ?>"><?= e($w['scored']) ?>–<?= e($w['conceded']) ?>, <?= e($w['opponent']) ?> karşısında (<?= $w['home'] ? 'iç saha' : 'deplasman' ?>)</a></p>
         <?php endif; ?>
         <?php if ($stats['top_scorer'] !== null): ?>
-            <p>Kulübün golcüsü: <a href="/players/<?= e($stats['top_scorer']['player_id']) ?>"><?= e($stats['top_scorer']['name']) ?></a> (<?= e($stats['top_scorer']['goals']) ?> gol)</p>
+            <p>Kulübün golcüsü: <a href="<?= e(url('/players/' . $stats['top_scorer']['player_id'])) ?>"><?= e($stats['top_scorer']['name']) ?></a> (<?= e($stats['top_scorer']['goals']) ?> gol)</p>
         <?php endif; ?>
     <?php endif; ?>
 </section>

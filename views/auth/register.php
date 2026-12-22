@@ -3,7 +3,7 @@
 ?>
 <section class="card narrow">
     <h1>Menajer olarak kayıt ol</h1>
-    <form method="post" action="/register" novalidate>
+    <form method="post" action="<?= e(url('/register')) ?>" novalidate>
         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
 
         <label for="name">Ad soyad</label>
@@ -24,5 +24,5 @@
 
         <button type="submit" class="btn">Hesap oluştur</button>
     </form>
-    <p class="muted">Zaten kayıtlı mısınız? <a href="/login">Giriş yapın</a></p>
+    <p class="muted">Zaten kayıtlı mısınız? <a href="<?= e(url('/login')) ?>">Giriş yapın</a></p>
 </section>

@@ -14,7 +14,7 @@
 <?php else: ?>
     <nav class="week-nav" aria-label="Haftalar">
         <?php for ($w = 1; $w <= $weeks; $w++): ?>
-            <a href="/fixtures?week=<?= e($w) ?>" class="<?= $w === $week ? 'active' : '' ?> <?= $w === $nextWeek ? 'next' : '' ?>"><?= e($w) ?></a>
+            <a href="<?= e(url('/fixtures')) ?>?week=<?= e($w) ?>" class="<?= $w === $week ? 'active' : '' ?> <?= $w === $nextWeek ? 'next' : '' ?>"><?= e($w) ?></a>
         <?php endfor; ?>
     </nav>
     <section class="card">

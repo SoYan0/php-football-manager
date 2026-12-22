@@ -67,7 +67,7 @@ Her madde için: ne yapıldığı, kodda nerede olduğu ve nasıl sınandığı.
 
 ### 2.8 Hatalar ve bilgi sızıntısı
 - Beklenmeyen her hata `error_log` ile sunucu günlüğüne yazılır; kullanıcıya yalnızca genel bir mesaj gösterilir ("Bizim tarafımızda bir hata oluştu…"). Yığın izi, SQL veya dosya yolu gösterilmez.
-- Tarayıcıdan yalnızca `public/` klasörüne erişilebilir; `src/`, `views/`, `database/`, `.env` web kökünün dışındadır.
+- Tarayıcıdan yalnızca `public/` klasörüne erişilebilir; `src/`, `views/`, `database/`, `.env` web kökünün dışındadır. Proje `htdocs` içine kopyalanırsa bunu kökteki `.htaccess` sağlar (Apache'de denendi: `/.env` 404).
 
 ### 2.9 Gizli bilgiler
 - Veritabanı bilgileri `.env` dosyasındadır; `.env` `.gitignore` içindedir ve depoya hiç girmemiştir. Depoda yalnızca boş değerli `.env.example` vardır.

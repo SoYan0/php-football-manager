@@ -24,7 +24,7 @@ $query = static fn (int $p): string => '?' . http_build_query(array_filter([
     <p class="muted">Oyuncu almak için giriş yapıp bir kulüp yönetmelisiniz.</p>
 <?php endif; ?>
 
-<form id="market-form" class="card filters" method="get" action="/transfers" role="search">
+<form id="market-form" class="card filters" method="get" action="<?= e(url('/transfers')) ?>" role="search">
     <div>
         <label for="f-name">Ad</label>
         <input id="f-name" name="name" type="search" value="<?= e($search->name) ?>" placeholder="ör. Yılmaz" autocomplete="off">
@@ -61,7 +61,7 @@ $query = static fn (int $p): string => '?' . http_build_query(array_filter([
 
 <p class="muted"><span id="market-total"><?= e($page->total) ?></span> oyuncu satın alınabilir.</p>
 <div class="table-wrap">
-    <table class="table" id="market-table" data-api="/api/market" data-csrf="<?= e($csrfToken) ?>">
+    <table class="table" id="market-table" data-api="<?= e(url('/api/market')) ?>" data-csrf="<?= e($csrfToken) ?>">
         <thead>
         <tr><th>Mvk</th><th class="left">Ad</th><th class="hide-sm">Yaş</th><th>Güç</th><th class="hide-sm left">Kulüp</th><th>Fiyat</th><th></th></tr>
         </thead>
@@ -69,14 +69,14 @@ $query = static fn (int $p): string => '?' . http_build_query(array_filter([
         <?php foreach ($page->players as $player): ?>
             <tr>
                 <td><span class="pos pos-<?= e($player->position->value) ?>"><?= e($player->position->value) ?></span></td>
-                <td class="left"><a href="/players/<?= e($player->id) ?>"><?= e($player->name) ?></a></td>
+                <td class="left"><a href="<?= e(url('/players/' . $player->id)) ?>"><?= e($player->name) ?></a></td>
                 <td class="hide-sm"><?= e($player->age) ?></td>
                 <td><?= e($player->rating) ?></td>
                 <td class="hide-sm left"><?= e($player->teamId === null ? 'Serbest' : ($teamNames[$player->teamId] ?? '?')) ?></td>
                 <td><?= e(money($player->price())) ?></td>
                 <td>
                     <?php if ($myTeam !== null): ?>
-                        <form method="post" action="/transfers/<?= e($player->id) ?>/buy" class="inline"
+                        <form method="post" action="<?= e(url('/transfers/' . $player->id)) ?>/buy" class="inline"
                               data-confirm="<?= e($player->name) ?>, <?= e(money($player->price())) ?> karşılığında alınsın mı?">
                             <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                             <input type="hidden" name="r_name" value="<?= e($search->name) ?>">
@@ -98,4 +98,4 @@ $query = static fn (int $p): string => '?' . http_build_query(array_filter([
     <span>Sayfa <?= e($page->page) ?> / <?= e($page->pageCount()) ?></span>
     <?php if ($page->page < $page->pageCount()): ?><a href="<?= e($query($page->page + 1)) ?>">Sonraki →</a><?php endif; ?>
 </nav>
-<p><a href="/transfers/history">Transfer geçmişi →</a></p>
+<p><a href="<?= e(url('/transfers/history')) ?>">Transfer geçmişi →</a></p>

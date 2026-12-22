@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Core\BaseUrl;
+
 /**
  * Escapes a value for safe output inside HTML (XSS protection, NFR-05).
  */
@@ -33,4 +35,12 @@ function money(int $euros): string
     }
 
     return '€' . $euros;
+}
+
+/**
+ * Address of a page inside the app, e.g. url('/teams/3'). Works in any folder.
+ */
+function url(string $path): string
+{
+    return BaseUrl::to($path);
 }

@@ -25,6 +25,7 @@ use App\Core\Response;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Repository\Pdo\DatabaseProblem;
 
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
@@ -106,13 +107,13 @@ try {
         $response = Response::json(['error' => $e->getMessage()], $e->status);
     } elseif ($e->status === 401) {
         $container->get(Session::class)->flash('error', $e->getMessage());
-        $response = Response::redirect('/login');
+        $response = Response::redirect(url('/login'));
     } else {
         $response = errorPage($container, $e->status, $e->getMessage());
     }
 } catch (Throwable $e) {
     error_log((string) $e);
-    $message = 'Bizim tarafımızda bir hata oluştu. Lütfen tekrar deneyin.';
+    $message = DatabaseProblem::explain($e) ?? 'Bizim tarafımızda bir hata oluştu. Lütfen tekrar deneyin.';
     $response = $isApi ? Response::json(['error' => $message], 500) : errorPage($container, 500, $message);
 }
 

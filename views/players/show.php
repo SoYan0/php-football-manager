@@ -12,7 +12,7 @@ $clubName = static fn (?int $id): string => $id === null ? 'Serbest oyuncular' :
 <p class="muted">
     <span class="pos pos-<?= e($player->position->value) ?>"><?= e($player->position->value) ?></span>
     <?= e($player->position->label()) ?> ·
-    <?php if ($club === null): ?>Serbest oyuncu<?php else: ?><a href="/teams/<?= e($club->id) ?>"><?= e($club->name) ?></a><?php endif; ?>
+    <?php if ($club === null): ?>Serbest oyuncu<?php else: ?><a href="<?= e(url('/teams/' . $club->id)) ?>"><?= e($club->name) ?></a><?php endif; ?>
 </p>
 
 <div class="stats">
@@ -22,7 +22,7 @@ $clubName = static fn (?int $id): string => $id === null ? 'Serbest oyuncular' :
     <div class="stat"><span><?= e(money($player->value)) ?></span>piyasa değeri</div>
 </div>
 <?php if ($player->isAvailable()): ?>
-    <p class="alert alert-info">Bu oyuncu satın alınabilir: <?= e(money($player->price())) ?>. <a href="/transfers?name=<?= e(rawurlencode($player->name)) ?>">Transfer pazarında gör →</a></p>
+    <p class="alert alert-info">Bu oyuncu satın alınabilir: <?= e(money($player->price())) ?>. <a href="<?= e(url('/transfers')) ?>?name=<?= e(rawurlencode($player->name)) ?>">Transfer pazarında gör →</a></p>
 <?php endif; ?>
 
 <section class="card">

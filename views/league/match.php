@@ -7,11 +7,11 @@
  * @var array<int, string> $positions
  */
 ?>
-<p><a href="/fixtures?week=<?= e($fixture->week) ?>">← <?= e($fixture->week) ?>. hafta</a></p>
+<p><a href="<?= e(url('/fixtures')) ?>?week=<?= e($fixture->week) ?>">← <?= e($fixture->week) ?>. hafta</a></p>
 <section class="card scoreboard">
-    <div class="sb-team"><a href="/teams/<?= e($home->id) ?>"><?= e($home->name) ?></a></div>
+    <div class="sb-team"><a href="<?= e(url('/teams/' . $home->id)) ?>"><?= e($home->name) ?></a></div>
     <div class="sb-score"><?= $result === null ? '–' : e($result->homeGoals . ' – ' . $result->awayGoals) ?></div>
-    <div class="sb-team"><a href="/teams/<?= e($away->id) ?>"><?= e($away->name) ?></a></div>
+    <div class="sb-team"><a href="<?= e(url('/teams/' . $away->id)) ?>"><?= e($away->name) ?></a></div>
 </section>
 
 <?php if ($result === null): ?>
@@ -27,7 +27,7 @@
                     <?php foreach ($result->events as $event): ?>
                         <li class="<?= $event->teamId === $home->id ? 'ev-home' : 'ev-away' ?>">
                             <span class="minute"><?= e($event->minute) ?>'</span>
-                            ⚽ <a href="/players/<?= e($event->playerId) ?>"><?= e($event->playerName) ?></a>
+                            ⚽ <a href="<?= e(url('/players/' . $event->playerId)) ?>"><?= e($event->playerName) ?></a>
                             <span class="muted">(<?= e($positions[$event->playerId] ?? '') ?>,
                                 <?= e($event->teamId === $home->id ? $home->shortName : $away->shortName) ?>)</span>
                         </li>

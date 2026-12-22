@@ -81,6 +81,18 @@ Kullanılan araç: **Claude Code** (Anthropic, model Claude Opus 5.5), proje kla
 |---|---|---|
 | Grup arkadaşının katkısını ve bağımsız çapraz test sonuçlarını belgeye yazmak | **Seçilmedi** | Bu işler yapılmadı; yazılsaydı belge gerçeği yansıtmazdı ve commit geçmişiyle çelişirdi. Bunun yerine gerçekten yapılan testler, kimin yaptığıyla birlikte yazıldı. |
 
+## 7. 22.12.2026 – Her klasörde çalışma (PR #6)
+
+- **Amaç:** Son teslim koşulu: proje hocanın bilgisayarında nereye kopyalanırsa kopyalansın çalışmalı.
+- **Sonuç:** Yapay zekânın önceki kodunda tüm bağlantılar `/` ile başlıyordu ve proje `htdocs` alt klasöründe açılmıyordu. `BaseUrl` ve `url()` eklendi, veritabanı hataları anlaşılır hale getirildi.
+
+| Öneri | Karar | Neden |
+|---|---|---|
+| Bağlantıların `/standings` gibi site kökünden başlaması (Aşama 2 kodu) | **Düzeltildi** | Yalnızca site kökünde çalışıyordu; alt klasörde 404 veriyordu. |
+| Klasör adını `.env` içinde ayar olarak istemek | **Seçilmedi** | Kopyalayan kişinin ayar yapması gerekirdi; klasör `SCRIPT_NAME` değerinden otomatik bulunuyor. |
+
+- **Kontrol edilecekler:** `BaseUrl::detect`, `BaseUrl::strip`, `url()`, `DatabaseProblem`, iki `.htaccess` dosyası.
+
 ## Yapay zekâ çıktısı nasıl doğrulandı
 
 - Her değişiklikten sonra `composer test:all` (JSON ve MySQL) ve `composer analyse` çalıştırıldı; hepsi geçmeden commit yapılmadı.

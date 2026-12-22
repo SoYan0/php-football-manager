@@ -14,31 +14,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'Futbol Menajerlik') ?> · Futbol Menajerlik</title>
-    <link rel="stylesheet" href="/css/app.css">
-    <script src="/js/app.js" defer></script>
+    <link rel="stylesheet" href="<?= e(url('/css/app.css')) ?>">
+    <script src="<?= e(url('/js/app.js')) ?>" defer></script>
 </head>
 <body>
 <header class="topbar">
     <div class="container topbar-inner">
-        <a class="brand" href="/">⚽ Futbol Menajerlik</a>
+        <a class="brand" href="<?= e(url('/')) ?>">⚽ Futbol Menajerlik</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menü</button>
         <nav id="main-nav" class="nav">
-            <a href="/standings">Puan tablosu</a>
-            <a href="/fixtures">Fikstür</a>
-            <a href="/teams">Kulüpler</a>
-            <a href="/transfers">Transfer</a>
-            <a href="/stats">İstatistik</a>
+            <a href="<?= e(url('/standings')) ?>">Puan tablosu</a>
+            <a href="<?= e(url('/fixtures')) ?>">Fikstür</a>
+            <a href="<?= e(url('/teams')) ?>">Kulüpler</a>
+            <a href="<?= e(url('/transfers')) ?>">Transfer</a>
+            <a href="<?= e(url('/stats')) ?>">İstatistik</a>
             <?php if ($currentTeam !== null): ?>
-                <a href="/teams/<?= e($currentTeam->id) ?>" class="nav-strong">Kulübüm</a>
+                <a href="<?= e(url('/teams/' . $currentTeam->id)) ?>" class="nav-strong">Kulübüm</a>
             <?php endif; ?>
             <?php if ($currentUser !== null && $currentUser->isAdmin()): ?>
-                <a href="/admin" class="nav-strong">Yönetim</a>
+                <a href="<?= e(url('/admin')) ?>" class="nav-strong">Yönetim</a>
             <?php endif; ?>
             <?php if ($currentUser === null): ?>
-                <a href="/login">Giriş yap</a>
-                <a href="/register" class="btn btn-small">Kayıt ol</a>
+                <a href="<?= e(url('/login')) ?>">Giriş yap</a>
+                <a href="<?= e(url('/register')) ?>" class="btn btn-small">Kayıt ol</a>
             <?php else: ?>
-                <form method="post" action="/logout" class="inline">
+                <form method="post" action="<?= e(url('/logout')) ?>" class="inline">
                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                     <button type="submit" class="link-button">Çıkış (<?= e($currentUser->name) ?>)</button>
                 </form>
