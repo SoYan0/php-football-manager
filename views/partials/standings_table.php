@@ -9,7 +9,7 @@ $highlightTeamId ??= null;
 $formLabels = ['W' => 'G', 'D' => 'B', 'L' => 'M'];
 ?>
 <div class="table-wrap">
-    <table class="table standings" <?= $live ? 'id="standings-table" data-api="/api/standings"' : '' ?>>
+    <table class="table standings" <?php if ($live): ?>id="standings-table" data-api="<?= e(url('/api/standings')) ?>"<?php endif; ?>>
         <thead>
         <tr>
             <th>#</th><th class="left">Kulüp</th><th title="Oynanan">O</th>
@@ -22,7 +22,7 @@ $formLabels = ['W' => 'G', 'D' => 'B', 'L' => 'M'];
         <?php foreach ($table as $i => $row): ?>
             <tr class="<?= $row->teamId === $highlightTeamId ? 'highlight' : '' ?>">
                 <td><?= e($i + 1) ?></td>
-                <td class="left"><a href="/teams/<?= e($row->teamId) ?>"><?= e($row->teamName) ?></a></td>
+                <td class="left"><a href="<?= e(url('/teams/' . $row->teamId)) ?>"><?= e($row->teamName) ?></a></td>
                 <td><?= e($row->played) ?></td>
                 <td class="hide-sm"><?= e($row->won) ?></td>
                 <td class="hide-sm"><?= e($row->drawn) ?></td>

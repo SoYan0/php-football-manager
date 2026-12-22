@@ -29,16 +29,16 @@ final class Request
     {
         $uri = $_SERVER['REQUEST_URI'] ?? '/';
         $path = parse_url(is_string($uri) ? $uri : '/', PHP_URL_PATH);
-        $path = is_string($path) && $path !== '' ? $path : '/';
-        if ($path !== '/') {
-            $path = rtrim($path, '/');
-        }
+        $path = is_string($path) && $path !== '' ? rawurldecode($path) : '/';
+        $script = $_SERVER['SCRIPT_NAME'] ?? '';
+        $base = BaseUrl::detect($path, is_string($script) ? $script : '');
+        BaseUrl::set($base);
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
 
         return new self(
             strtoupper(is_string($method) ? $method : 'GET'),
-            $path,
+            BaseUrl::strip($path, $base),
             $_GET,
             $_POST,
             is_string($accept) && str_contains($accept, 'application/json'),

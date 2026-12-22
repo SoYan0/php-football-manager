@@ -14,7 +14,7 @@ $canClaim = $currentUser !== null && !$currentUser->isAdmin() && $currentTeam ==
 <div class="cards">
     <?php foreach ($teams as ['team' => $team, 'size' => $size, 'average' => $average]): ?>
         <article class="card club-card">
-            <h2><a href="/teams/<?= e($team->id) ?>"><?= e($team->name) ?></a></h2>
+            <h2><a href="<?= e(url('/teams/' . $team->id)) ?>"><?= e($team->name) ?></a></h2>
             <p class="muted"><?= e($team->city) ?> · <?= e($team->shortName) ?></p>
             <dl class="facts">
                 <div><dt>Kadro</dt><dd><?= e($size) ?></dd></div>
@@ -25,7 +25,7 @@ $canClaim = $currentUser !== null && !$currentUser->isAdmin() && $currentTeam ==
             <?php if ($team->managerId !== null): ?>
                 <p class="badge"><?= $currentTeam !== null && $currentTeam->id === $team->id ? 'Sizin kulübünüz' : 'Menajeri var' ?></p>
             <?php elseif ($canClaim): ?>
-                <form method="post" action="/teams/<?= e($team->id) ?>/claim">
+                <form method="post" action="<?= e(url('/teams/' . $team->id)) ?>/claim">
                     <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                     <button class="btn btn-small" type="submit">Bu kulübü yönet</button>
                 </form>

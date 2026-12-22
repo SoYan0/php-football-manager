@@ -1,0 +1,7 @@
+# css/js gibi gerçek dosyalar doğrudan verilir, diğer her adres index.php'ye gider.
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

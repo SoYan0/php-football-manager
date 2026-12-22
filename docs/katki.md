@@ -16,6 +16,7 @@ Ayrıntılı katkı tablosu ve commit geçmişinden doğrulanabilen bilgiler: [s
 | 09.12.2026 | SRS ve Aşama 2 ilk sürümü, yapay zekâ asistanıyla ([ai-gunlugu.md](ai-gunlugu.md)) | tümü | ilk 11 commit |
 | 15.12.2026 | Aşama 3: MySQL geçişi, yeni özellikler, Türkçe arayüz ve belgeler, yapay zekâ asistanıyla | FR-26 – FR-30, NFR-03, NFR-04 | PR #1, #2, #3 |
 | 15.12.2026 | Teslim zip'inden uçtan uca test senaryoları ([test-raporu.md §6](test-raporu.md#6-çapraz-test)) | – | PR #4 |
+| 22.12.2026 | Uygulamanın her klasörde çalışması, veritabanı hata mesajları, proje bilgi sayfası, yapay zekâ asistanıyla | NFR-01 | PR #6 |
 
 ## Abdirisak Abdulle
 

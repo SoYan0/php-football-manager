@@ -45,7 +45,7 @@
                     const highlighted = body.querySelector('tr.highlight a');
                     const highlightHref = highlighted ? highlighted.getAttribute('href') : null;
                     body.replaceChildren.apply(body, data.rows.map(function (row) {
-                        const href = '/teams/' + row.team_id;
+                        const href = row.url;
                         return el('tr', href === highlightHref ? { class: 'highlight' } : {}, [
                             el('td', { text: row.position }),
                             el('td', { class: 'left' }, [el('a', { href: href, text: row.team })]),
@@ -86,7 +86,7 @@
             }
             const f = el('form', {
                 method: 'post',
-                action: '/transfers/' + player.id + '/buy',
+                action: player.buy_url,
                 class: 'inline',
                 'data-confirm': player.name + ', ' + player.price_label + ' karşılığında alınsın mı?',
             }, [

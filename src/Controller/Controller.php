@@ -53,7 +53,7 @@ abstract class Controller
 
     protected function redirect(string $location): Response
     {
-        return Response::redirect($location);
+        return Response::redirect(url($location));
     }
 
     protected function flash(string $type, string $message): void

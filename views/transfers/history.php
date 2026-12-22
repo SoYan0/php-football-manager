@@ -16,7 +16,7 @@ $club = static fn (?int $id): string => $id === null ? 'Serbest oyuncular' : ($t
             <?php foreach ($transfers as $t): ?>
                 <tr>
                     <td class="left"><?= e(substr($t->createdAt, 0, 10)) ?></td>
-                    <td class="left"><a href="/players/<?= e($t->playerId) ?>"><?= e($t->playerName) ?></a></td>
+                    <td class="left"><a href="<?= e(url('/players/' . $t->playerId)) ?>"><?= e($t->playerName) ?></a></td>
                     <td class="left"><?= e($club($t->fromTeamId)) ?></td>
                     <td class="left"><?= e($club($t->toTeamId)) ?></td>
                     <td><?= e(money($t->fee)) ?></td>

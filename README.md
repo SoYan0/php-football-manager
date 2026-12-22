@@ -6,7 +6,7 @@ bir lig fikstürü oluşturur ve ligi **tohumlu** (seed) bir maç motoruyla haft
 aynı tohum her zaman aynı sonuçları verir.
 
 **Aşama 3 (bu teslim):** veriler MySQL/MariaDB'de tutulur. Aşama 2'nin JSON sürümü de hâlâ
-seçilebilir (`.env` içinde `STORAGE=json`); aynı 96 test iki depolamada da geçer.
+seçilebilir (`.env` içinde `STORAGE=json`); aynı 111 test iki depolamada da geçer.
 
 | Grup üyesi | Öğrenci no |
 |---|---|
@@ -17,6 +17,7 @@ seçilebilir (`.env` içinde `STORAGE=json`); aynı 96 test iki depolamada da ge
 
 | Belge | İçerik |
 |---|---|
+| [PROJE_BILGISI.txt](PROJE_BILGISI.txt) | Kısa özet: konu, grup üyeleri, iş bölümü, çalıştırma adımları |
 | [docs/srs.md](docs/srs.md) · [PDF](docs/srs.pdf) | Yazılım gereksinim belirtimi (SRS 2.0), ER diyagramı |
 | [docs/tasarim.md](docs/tasarim.md) | Mimari, tasarım desenleri, sınıf diyagramları, kilit stratejisi, JSON → MySQL geçişi |
 | [docs/izlenebilirlik.md](docs/izlenebilirlik.md) | Gereksinim – test tablosu |
@@ -102,7 +103,9 @@ composer serve
 
 Tarayıcıda http://localhost:8000 adresini açın.
 
-Apache (XAMPP/WAMP/Laragon) kullanıyorsanız sanal sunucunun belge kökünü (DocumentRoot) **`public/`** klasörüne yönlendirin. Tarayıcıdan yalnızca `public/` erişilebilir olmalıdır.
+**XAMPP / WAMP / Laragon (Apache).** Klasörü `htdocs` (veya `www`) içine istediğiniz adla kopyalayın ve http://localhost/football-manager/ adresini açın. Sabit yol yoktur: uygulama bulunduğu klasörü kendisi algılar (`src/Core/BaseUrl.php`). Kökteki `.htaccess` her isteği `public/` klasörüne yönlendirir; `.env`, `src/` ve `database/` tarayıcıdan açılamaz. Bunun için `mod_rewrite` ve `AllowOverride All` gerekir (XAMPP'ta varsayılan olarak açıktır). İsterseniz DocumentRoot'u doğrudan `public/` klasörüne de yönlendirebilirsiniz.
+
+Veritabanına bağlanılamazsa sayfa nedenini ve ne yapılması gerektiğini Türkçe olarak gösterir (MySQL kapalı, şifre yanlış, veritabanı yüklenmemiş).
 
 ### Test hesapları
 
@@ -134,8 +137,8 @@ composer test:all
 
 | Komut | Ne yapar |
 |---|---|
-| `composer test` | 96 testi JSON depolamada çalıştırır (veritabanı gerekmez) |
-| `composer test:mysql` | Test veritabanını (`DB_TEST_NAME`) kurar, 96 testi MySQL'de çalıştırır |
+| `composer test` | 111 testi JSON depolamada çalıştırır (veritabanı gerekmez) |
+| `composer test:mysql` | Test veritabanını (`DB_TEST_NAME`) kurar, 111 testi MySQL'de çalıştırır |
 | `composer test:all` | İkisini de çalıştırır |
 | `composer analyse` | PHPStan seviye 8 |
 
@@ -160,7 +163,7 @@ Eşzamanlılık testleri (`tests/Integration/ConcurrencyTest.php`) iki ayrı PHP
 
 ```
 public/            index.php (tek giriş noktası, rotalar), css/, js/
-src/Core/          Router, Request, Response, Session, Csrf, View, Container, Config
+src/Core/          Router, BaseUrl, Request, Response, Session, Csrf, View, Container, Config
 src/Controller/    Yalnızca HTTP katmanı
 src/Service/       İş kuralları: FixtureGenerator, MatchSimulator, StandingsCalculator, LeagueService,
                    TransferService, PlayerAdminService, ClubStatsService, ReportService, AuthService …

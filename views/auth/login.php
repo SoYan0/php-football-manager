@@ -3,7 +3,7 @@
 ?>
 <section class="card narrow">
     <h1>Giriş yap</h1>
-    <form method="post" action="/login" novalidate>
+    <form method="post" action="<?= e(url('/login')) ?>" novalidate>
         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
         <label for="email">E-posta</label>
         <input id="email" name="email" type="email" autocomplete="username" required
@@ -15,5 +15,5 @@
 
         <button type="submit" class="btn">Giriş yap</button>
     </form>
-    <p class="muted">Hesabınız yok mu? <a href="/register">Kayıt olun</a></p>
+    <p class="muted">Hesabınız yok mu? <a href="<?= e(url('/register')) ?>">Kayıt olun</a></p>
 </section>

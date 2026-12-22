@@ -1,6 +1,6 @@
 # Test Raporu
 
-Proje #3 – Futbol Menajerlik · Aşama 3 (MySQL) · Rapor tarihi: 15.12.2026
+Proje #3 – Futbol Menajerlik · Aşama 3 (MySQL) · Rapor tarihi: 15.12.2026, güncelleme: 22.12.2026
 
 Bu rapor otomatik testleri, tarayıcıda ve komut satırında yapılan elle kontrolleri, eşzamanlılık testlerini, geliştirme sırasında bulunan hataları ve bilinen eksikleri anlatır. Gereksinim–test eşleşmesi [izlenebilirlik.md](izlenebilirlik.md) dosyasındadır.
 
@@ -23,8 +23,8 @@ Testler kendi veritabanında (`DB_TEST_NAME`) çalışır; her testten önce tü
 
 | Komut | Depolama | Sonuç |
 |---|---|---|
-| `composer test` | JSON | **OK – 96 test, 10 184 doğrulama** (~13 sn) |
-| `composer test:mysql` | MySQL | **OK – 96 test, 10 184 doğrulama** (~15 sn) |
+| `composer test` | JSON | **OK – 111 test, 10 217 doğrulama** (~13 sn) |
+| `composer test:mysql` | MySQL | **OK – 111 test, 10 217 doğrulama** (~15 sn) |
 | `composer analyse` | – | **[OK] No errors** (PHPStan seviye 8, `src/`, `tests/`, `bin/`, `public/`) |
 
 Aşama 2'deki 67 testin **hiçbiri değiştirilmeden** MySQL'de de geçti. Bu, Repository deseninin amacına ulaştığını gösterir: servisler veri saklamanın JSON mu MySQL mi olduğunu bilmez. (Aşama 3'te yalnızca arayüz Türkçeye çevrilirken 7 testin beklediği hata mesajı metni İngilizceden Türkçeye güncellendi; testlerin mantığı aynıdır.)
@@ -40,6 +40,8 @@ Aşama 2'deki 67 testin **hiçbiri değiştirilmeden** MySQL'de de geçti. Bu, R
 | `SeededRandomTest` | 2 | Tohumlu üreteç |
 | `RouterTest` | 5 | `{id}` parametresi, 404, 405 |
 | `CsrfTest` | 5 | Geçerli/yanlış/boş token, girişte token yenileme |
+| `BaseUrlTest` | 10 | Uygulamanın bulunduğu klasörün algılanması (htdocs alt klasörü, boşluk ve Türkçe harf, yerleşik sunucu) |
+| `DatabaseProblemTest` | 5 | MySQL kapalı, yanlış şifre, eksik veritabanı/tablo mesajları |
 | `AuthAndTeamServiceTest` | 6 | Kayıt, giriş, kulüp üstlenme, diziliş |
 | `LeagueServiceTest` | 7 | Sezon oluşturma, hafta oynatma, maç iki kez oynanmaz, sıfırlama, 3 tam sezon tekrar üretilir |
 | `TransferServiceTest` | 10 | Satın alma, bütçe, kadro sınırları, listeleme, hızlı satış |
@@ -49,7 +51,7 @@ Aşama 2'deki 67 testin **hiçbiri değiştirilmeden** MySQL'de de geçti. Bu, R
 | `MarketSortTest` | 2 | Dört sıralama, beyaz liste |
 | `JsonStoreTest` | 5 | JSON dosya deposu, geri alma, bozuk dosya |
 | `ConcurrencyTest` | 3 | Gerçek paralel süreçlerle yarış durumları (bkz. §4) |
-| **Toplam** | **96** | |
+| **Toplam** | **111** | |
 
 ### 2.3 Örnek senaryolar (beklenen ve gerçekleşen)
 
@@ -128,6 +130,7 @@ Değişiklik geri alındı (`git diff` boş). Sonuç: satır kilitleri gerçekte
 | H5 | `composer validate`: `composer.lock` güncel değildi (yeni `ext-pdo` gereksinimi) | `composer validate` | `composer update --lock` |
 | H6 | Geçmişi olan *serbest* oyuncuyu silerken mesaj "kulübünü Serbest yapın" diyordu (zaten serbestti) | Tarayıcıda elle kontrol (E17) | Mesaj, her durumda doğru olacak şekilde yeniden yazıldı |
 | H7 | mysql komut satırında Türkçe harfler `?` görünüyordu | İçe aktarma kontrolü (E22) | Hata uygulamada değil istemcideydi: `--default-character-set=utf8mb4` ile doğru görünüyor; README'de not edildi |
+| H8 | Proje `htdocs` alt klasörüne kopyalanınca sayfalar 404 veriyor, bağlantılar ve CSS bozuluyordu | Alt klasörden açma denemesi (22.12.2026) | Tüm adresler `url()` ile üretiliyor, klasörü `BaseUrl` algılıyor; `.htaccess` dosyaları eklendi |
 
 ## 6. Çapraz test
 
@@ -142,6 +145,8 @@ Uygulamayı yazmayan başka bir kişi (grup arkadaşı veya başka bir grup) tar
 | 15.12.2026 | Abdulaziz Wakah (YZ ile) | İki menajer (iki ayrı oturum) aynı serbest oyuncuyu aynı anda HTTP ile satın alır | Yalnız biri alır; tek transfer kaydı; toplam para yalnızca oyuncunun fiyatı (€40K) kadar azalır | Aynı: 1 transfer, toplam bütçe 27 510 000 → 27 470 000 | Yok |
 | 15.12.2026 | Abdulaziz Wakah (YZ ile) | Admin, HTTP ile "Kalan tüm haftaları oynat", sonra bir kez daha "hafta oynat" | 90 maç, her kulüp 18 maç; ikinci istek "Sezon bitti" | Aynı | Yok |
 | 15.12.2026 | Abdulaziz Wakah (YZ ile) | 375 px genişlik, bozuk form verisi, yetkisiz erişim | Bkz. §3 E1–E21 | Aynı | H6 (yanlış silme mesajı) bu kontrollerde bulundu ve düzeltildi |
+| 22.12.2026 | Abdulaziz Wakah (YZ ile) | Proje Apache'de `ödev 3/fm` adlı alt klasöre kopyalandı (XAMPP'taki `htdocs` kullanımı); ziyaretçi, admin ve menajer olarak, hem kök hem `/public` adresinden tüm bağlantılar izlendi (oturum başına en fazla 400 sayfa) | Kırık bağlantı yok, klasör dışına giden bağlantı yok | Aynı; satın alma ve canlı arama da çalışıyor; `.env`, `src/`, `database/` 404 | H8 bu senaryoda bulundu ve düzeltildi |
+| 22.12.2026 | Abdulaziz Wakah (YZ ile) | MySQL kapalı, yanlış şifre, eksik veritabanı, boş veritabanı | Her durumda ne yapılacağını söyleyen Türkçe mesaj | Aynı | Önceden yalnızca genel hata mesajı vardı |
 
 ## 7. Bilinen eksikler ve sınırlar
 
@@ -150,5 +155,6 @@ Uygulamayı yazmayan başka bir kişi (grup arkadaşı veya başka bir grup) tar
 - Tarayıcı JavaScript'i (`public/js/app.js`) için otomatik test yok; tüm sayfalar JavaScript olmadan da çalışır (aşamalı iyileştirme).
 - Giriş denemesi sayısı sınırlanmıyor (kaba kuvvet koruması yok). Bkz. [guvenlik.md](guvenlik.md).
 - Uygulama yalnızca HTTP ile yerelde denendi; HTTPS ortamında çerez `Secure` bayrağı otomatik açılır ama bu ortamda denenmedi.
+- Windows'ta (XAMPP/WAMP) doğrudan denenmedi; alt klasörde çalışma macOS'ta Apache 2.4 ile sınandı.
 - Aynı anda tek lig ve tek sezon vardır (SRS §2.5 varsayımı).
 - Oyuncu gelişimi, sakatlık, maç animasyonu kapsam dışıdır (proje kartı).

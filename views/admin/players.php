@@ -7,11 +7,11 @@
  * @var string $csrfToken
  */
 ?>
-<p><a href="/admin">← Sezon yönetimi</a></p>
+<p><a href="<?= e(url('/admin')) ?>">← Sezon yönetimi</a></p>
 <h1>Oyuncu yönetimi</h1>
-<p><a class="btn btn-small" href="/admin/players/new">+ Yeni oyuncu</a></p>
+<p><a class="btn btn-small" href="<?= e(url('/admin/players/new')) ?>">+ Yeni oyuncu</a></p>
 
-<form class="card filters" method="get" action="/admin/players">
+<form class="card filters" method="get" action="<?= e(url('/admin/players')) ?>">
     <div>
         <label for="team">Kulüp</label>
         <select id="team" name="team">
@@ -33,14 +33,14 @@
         <?php foreach ($players as $player): ?>
             <tr>
                 <td><span class="pos pos-<?= e($player->position->value) ?>"><?= e($player->position->value) ?></span></td>
-                <td class="left"><a href="/players/<?= e($player->id) ?>"><?= e($player->name) ?></a></td>
+                <td class="left"><a href="<?= e(url('/players/' . $player->id)) ?>"><?= e($player->name) ?></a></td>
                 <td class="hide-sm"><?= e($player->age) ?></td>
                 <td><?= e($player->rating) ?></td>
                 <td class="hide-sm left"><?= e($player->teamId === null ? 'Serbest' : ($teamNames[$player->teamId] ?? '?')) ?></td>
                 <td class="hide-sm"><?= e(money($player->value)) ?></td>
                 <td class="left actions">
-                    <a class="btn btn-small btn-ghost" href="/admin/players/<?= e($player->id) ?>/edit">Düzenle</a>
-                    <form method="post" action="/admin/players/<?= e($player->id) ?>/delete" class="inline"
+                    <a class="btn btn-small btn-ghost" href="<?= e(url('/admin/players/' . $player->id)) ?>/edit">Düzenle</a>
+                    <form method="post" action="<?= e(url('/admin/players/' . $player->id)) ?>/delete" class="inline"
                           data-confirm="<?= e($player->name) ?> silinsin mi?">
                         <input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
                         <button class="btn btn-small btn-danger" type="submit">Sil</button>

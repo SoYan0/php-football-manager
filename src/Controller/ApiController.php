@@ -24,7 +24,7 @@ final class ApiController extends Controller
         $rows = [];
         foreach ($league->table() as $i => $row) {
             /** @var StandingRow $row */
-            $rows[] = $row->toArray($i + 1);
+            $rows[] = $row->toArray($i + 1) + ['url' => url('/teams/' . $row->teamId)];
         }
 
         return Response::json([
@@ -57,7 +57,8 @@ final class ApiController extends Controller
                 'rating' => $player->rating,
                 'price' => $player->price(),
                 'price_label' => money($player->price()),
-                'url' => '/players/' . $player->id,
+                'url' => url('/players/' . $player->id),
+                'buy_url' => url('/transfers/' . $player->id . '/buy'),
                 'club' => $player->teamId === null ? 'Serbest' : ($names[$player->teamId] ?? '?'),
                 'affordable' => $myTeam !== null && $myTeam->budget >= $player->price(),
             ];

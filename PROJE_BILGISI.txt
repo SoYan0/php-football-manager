@@ -1,0 +1,44 @@
+FUTBOL MENAJERLİK
+PHP Programlama – Proje #3
+
+KONU
+Tarayıcıda oynanan futbol menajerlik oyunu. Menajerler bir kulüp yönetir,
+diziliş seçer, oyuncu alıp satar. Yönetici çift devreli lig fikstürünü
+oluşturur ve maçları hafta hafta oynatır; puan tablosu ve istatistikler
+otomatik hesaplanır. PHP + MySQL, framework yok.
+
+GRUP ÜYELERİ
+- Abdulaziz Wakah     2207231586
+- Abdirisak Abdulle   2207231516
+
+İŞ BÖLÜMÜ
+- Abdulaziz Wakah: gereksinim belgesi (SRS), uygulama, veritabanı, testler ve
+  belgeler. Kod ve belgeler yapay zekâ asistanı (Claude Code) ile üretildi;
+  ayrıntılar docs/ai-gunlugu.md dosyasında.
+- Abdirisak Abdulle: ona planlanan görevler (oyuncu yönetimi, form sütunu,
+  kulüp istatistikleri, oyuncu sayfası, pazar sıralaması, ek testler) teslim
+  tarihine yetişmesi için Abdulaziz Wakah tarafından yapay zekâ ile yapıldı.
+  Depoda kendi commit'i yoktur.
+Ayrıntı: docs/surec-raporu.md (bölüm 6) ve docs/katki.md
+
+ÇALIŞTIRMA (XAMPP / WAMP / Laragon, PHP 8.2 veya üstü)
+Projede sabit yol yoktur; klasör istenen ada ve yere kopyalanabilir.
+Composer gerekmez (vendor/ zip'in içindedir).
+
+1. football-manager klasörünü htdocs (WAMP/Laragon: www) içine kopyalayın.
+2. Apache ve MySQL'i başlatın.
+3. phpMyAdmin > İçe Aktar: önce database/schema.sql, sonra database/seed.sql
+4. Tarayıcıda açın: http://localhost/football-manager/
+
+MySQL kullanıcısı root ve şifresi boşsa başka ayar gerekmez. Şifre varsa
+.env.example dosyasını .env adıyla kopyalayıp DB_USER ve DB_PASS yazın.
+
+Apache olmadan: proje klasöründe   php -S localhost:8000 -t public
+komutunu çalıştırıp http://localhost:8000 adresini açın.
+
+TEST HESAPLARI
+- Yönetici: admin@example.test     / admin12345
+- Menajer:  manager@example.test   / manager12345
+
+Depo: https://github.com/SoYan0/php-football-manager
+Pano: https://github.com/users/SoYan0/projects/1

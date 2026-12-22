@@ -16,6 +16,7 @@ Depo: https://github.com/SoYan0/php-football-manager
 | 15.12.2026 | Aşama 3 | Türkçe belgeler, README, teslim paketi | PR #3 |
 | 15.12.2026 | Aşama 3 | Belgelerin açık bölümleri, uçtan uca senaryolar | PR #4 |
 | 15.12.2026 | Aşama 3 | [GitHub Projects panosu](https://github.com/users/SoYan0/projects/1): her gereksinim (FR-01 – FR-30, NFR-01 – NFR-11) bir kart; kartta gereksinim, testleri ve hangi aşamada/PR'da yapıldığı | PR #5 |
+| 22.12.2026 | Son teslim | Her klasörde çalışma (sabit yol yok), anlaşılır veritabanı hataları, `PROJE_BILGISI.txt`, 15 yeni test | PR #6 |
 
 ## 2. Aşama 3'te yapılan işler
 
@@ -78,6 +79,7 @@ Ayrıntılı eşleme tablosu: [tasarim.md §6](tasarim.md#6-jsondan-veritabanın
 | Aşama 3 MySQL geçişi (YZ ile) | NFR-03, NFR-04 | PR #1 |
 | FR-26 – FR-30 ve Türkçe arayüz (YZ ile) | FR-26 – FR-30 | PR #2 |
 | Belgeler ve teslim paketi (YZ ile) | NFR-11 | PR #3 |
+| Her klasörde çalışma, veritabanı hata mesajları (YZ ile) | NFR-01 | PR #6 |
 
 ### Abdirisak Abdulle
 Depoda Abdirisak Abdulle'nin commit'i veya PR'ı yoktur. Aşama 2 sonunda onun için hazırlanan görev listesi (admin oyuncu yönetimi, form sütunu, kulüp istatistikleri, oyuncu sayfası, pazar sıralaması, ek testler) teslim tarihine yetişmesi için Abdulaziz Wakah tarafından yapay zekâ ile PR #2'de uygulanmıştır.

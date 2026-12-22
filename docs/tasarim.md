@@ -26,6 +26,7 @@ flowchart TB
 
 | Katman | Klasör | Sorumluluk | Bilmediği şey |
 |---|---|---|---|
+| Adres üretimi | `BaseUrl`, `url()` | Uygulamanın bulunduğu klasörü algılar, tüm bağlantıları ona göre üretir | Sabit yol |
 | Front controller | `public/index.php` | Oturumu başlatır, rotaları tanımlar, hataları yakalar (404/403/405/419/500) | İş kuralları |
 | Router | `src/Core/Router.php` | `GET /teams/{id}` gibi kalıpları eşler; yanlış metotta 405 | Controller'ın içi |
 | Controller | `src/Controller/` | Girdiyi okur, yetkiyi ve CSRF'i kontrol eder, servisi çağırır, görünümü seçer, POST'tan sonra yönlendirir (PRG) | SQL, dosya |
