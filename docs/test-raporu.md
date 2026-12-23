@@ -114,7 +114,7 @@ Yerel sunucuda (`composer serve`, MySQL, örnek veri) yapıldı. HTTP kontroller
 **Kilit gerçekten gerekli mi? (kontrol deneyi).** `Database::lock()` geçici olarak boş metin döndürecek şekilde değiştirildi (yani `FOR UPDATE` kaldırıldı) ve testler yeniden çalıştırıldı:
 
 - C1 **başarısız oldu**: oyuncu iki kez satıldı, para iki kez el değiştirdi.
-- C2 **başarısız oldu**: bütçe eksiye düştü.
+- C2 **başarısız oldu**: kulüp iki oyuncuyu da aldı ama yalnızca biri için ödedi. İki istek de bütçeyi €700K okudu ve ikisi de 200 000 yazdı (kayıp güncelleme). Bütçe eksiye düşmediği için `CHECK (budget >= 0)` kısıtı bu hatayı yakalayamaz; satır kilidi gerekir. *(Düzeltme, 23.12.2026: bu maddede önce “bütçe eksiye düştü” yazıyordu; deney yeniden çalıştırılınca yanlış olduğu görüldü.)*
 - C3 **geçti**: aynı haftayı oynatmaya çalışan ikinci işlem, `results.fixture_id` birincil anahtarı sayesinde hata aldı, deadlock/yeniden deneme mantığı onu tekrar çalıştırdı ve bir sonraki haftayı oynattı. Yani maçların iki kez oynanmasını veritabanı kısıtı da tek başına engelliyor.
 
 Değişiklik geri alındı (`git diff` boş). Sonuç: satır kilitleri gerçekten gerekli ve testler kilit olmadığında bunu yakalıyor.

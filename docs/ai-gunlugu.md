@@ -45,7 +45,7 @@ Kullanılan araç: **Claude Code** (Anthropic, model Claude Opus 5.5), proje kla
 | PDO varsayılanı `ATTR_EMULATE_PREPARES = true` | **Seçilmedi** → `false` | Parametreler gerçekten sunucuda bağlansın, `LIMIT` sayıları tipli gitsin. |
 | Deadlock'ta (1213) ve kilit zaman aşımında (1205) en fazla 3 kez, kısa rastgele beklemeyle yeniden denemek | **Kabul** | MySQL deadlock'ta transaction'ı geri alır; kullanıcıya hata göstermek yerine işlem güvenle tekrarlanabilir. |
 | Eşzamanlılığı tek süreç içinde test etmek | **Seçilmedi** | Tek süreçte gerçek yarış olmaz; testler `proc_open` ile iki ayrı PHP süreci başlatıyor. |
-| Kilidin gerçekten gerekli olduğunu kanıtlamak için kilidi geçici kaldırıp testleri çalıştırmak | **Kabul** | 3 testten 2'si başarısız oldu (çift satış, eksi bütçe); hafta testi birincil anahtar sayesinde geçti. Değişiklik geri alındı. Ayrıntı: test raporu §4. |
+| Kilidin gerçekten gerekli olduğunu kanıtlamak için kilidi geçici kaldırıp testleri çalıştırmak | **Kabul** | 3 testten 2'si başarısız oldu (çift satış; iki oyuncu alınıp yalnızca birinin ödenmesi); hafta testi birincil anahtar sayesinde geçti. Değişiklik geri alındı. Ayrıntı: test raporu §4. |
 | Örnek senaryoda az önce alınan oyuncuyu listeye koymak | **Düzeltildi** | Seed çıktısı okunurken fark edildi; alınan oyuncular adaylardan çıkarıldı. |
 
 - **Kontrol edilecekler:** `Database::transactional` ve `lock()`, `PdoPlayerRepository::searchMarket` (LIKE kaçışı), `PdoReportRepository::topScorers` (JOIN + GROUP BY), `ConcurrencyTest` ve `tests/Support/concurrency_worker.php`.
